@@ -1,13 +1,10 @@
-
-
 public abstract class Pengguna {
     protected int idPengguna;
     protected String nama;
     protected String username;
     protected String password;
 
-    public Pengguna(int idPengguna, String nama,
-                    String username, String password) {
+    public Pengguna(int idPengguna, String nama, String username, String password) {
         this.idPengguna = idPengguna;
         this.nama = nama;
         this.username = username;

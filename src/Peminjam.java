@@ -5,8 +5,7 @@ public class Peminjam extends Pengguna {
 
     @Override
     public void tampilkanInformasi() {
-        System.out.println("Role       : Peminjam");
-        System.out.println("Nama       : " + nama);
-        System.out.println("Username   : " + username);
+        System.out.println("Role: Peminjam");
+        System.out.println("Nama: " + nama);
     }
 }
