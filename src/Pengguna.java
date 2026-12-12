@@ -1,4 +1,4 @@
-package model;
+
 
 public abstract class Pengguna {
     protected int idPengguna;
