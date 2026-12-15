@@ -1,10 +1,7 @@
 import java.awt.*;
-import java.sql.Connection;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
-import org.mindrot.jbcrypt.BCrypt;
 
 public class Registrasi extends JFrame {
     private final Color NAVY = new Color(23, 43, 78);
@@ -16,6 +13,7 @@ public class Registrasi extends JFrame {
     private JTextField usernameField;
     private JPasswordField passwordField;
     private JPasswordField konfirmasiField;
+    private final PenggunaDAO penggunaDAO = new PenggunaDAO();
 
     public Registrasi() {
         setTitle("CamSpace | Registrasi");
@@ -207,15 +205,8 @@ public class Registrasi extends JFrame {
             return;
         }
 
-        String sql = "INSERT INTO users (nama, username, password, role) VALUES (?, ?, ?, 'PEMINJAM')";
-        String passwordHash = BCrypt.hashpw(password, BCrypt.gensalt(10));
-
-        try (Connection conn = DatabaseConnection.getConnection();
-             PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, nama);
-            stmt.setString(2, username);
-            stmt.setString(3, passwordHash);
-            stmt.executeUpdate();
+        try {
+            penggunaDAO.register(nama, username, password);
 
             JOptionPane.showMessageDialog(
                 this,
@@ -234,7 +225,7 @@ public class Registrasi extends JFrame {
             } else {
                 JOptionPane.showMessageDialog(
                     this,
-                    "Registrasi gagal. Pastikan database CamSpace sudah aktif.\\n"
+                    "Registrasi gagal. Pastikan database CamSpace sudah aktif.\n"
                     + ex.getMessage(),
                     "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
             }

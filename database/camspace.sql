@@ -246,14 +246,15 @@ CREATE TABLE `users` (
 --
 
 INSERT INTO `users` (`id_user`, `nama`, `username`, `password`, `role`) VALUES
-(1, 'Administrator CamSpace', 'admin', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'ADMIN'),
-(2, 'Istiqomah Virginia', 'isti', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'PEMINJAM'),
-(3, 'Rifdah Asyliyah', 'rifdah', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'PEMINJAM'),
-(4, 'Siti Ananda Rahma', 'rahma', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldL17lhWy', 'PEMINJAM');
+(1, 'Administrator CamSpace', 'admin', 'admin123', 'ADMIN'),
+(2, 'Istiqomah Virginia', 'isti', 'isti123', 'PEMINJAM'),
+(3, 'Rifdah Asyliyah', 'rifdah', 'rifdah123', 'PEMINJAM'),
+(4, 'Siti Ananda Rahma', 'rahma', 'rahma123', 'PEMINJAM');
 
 --
 -- Indexes for dumped tables
 --
+
 
 --
 -- Indeks untuk tabel `detail_peminjaman`

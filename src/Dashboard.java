@@ -1,4 +1,5 @@
 import java.awt.*;
+import java.sql.SQLException;
 import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
@@ -8,6 +9,8 @@ public class Dashboard extends JFrame {
     private final Color BACKGROUND = new Color(238, 246, 255);
     private final Color BLUE = new Color(40, 100, 232);
     private final Color TEXT = new Color(45, 45, 45);
+
+    private final PenggunaDAO penggunaDAO = new PenggunaDAO();
 
     public Dashboard() {
         setTitle("CamSpace | Login");
@@ -105,12 +108,47 @@ public class Dashboard extends JFrame {
         registerLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         loginButton.addActionListener(e -> {
-            JOptionPane.showMessageDialog(
-                this,
-                "Fitur Login masih dalam tahap pengembangan.",
-                "Informasi",
-                JOptionPane.INFORMATION_MESSAGE
-            );
+            String username = usernameField.getText().trim();
+            String password = new String(passwordField.getPassword());
+
+            if (username.isEmpty() || password.isEmpty()) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Username dan password wajib diisi.",
+                    "Peringatan",
+                    JOptionPane.WARNING_MESSAGE
+                );
+                return;
+            }
+
+            try {
+                Pengguna user = penggunaDAO.login(username, password);
+                if (user != null) {
+                    user.tampilkanInformasi();
+                    String roleLabel = (user instanceof Admin) ? "Admin" : "Peminjam";
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Login berhasil! Selamat datang, " + user.getNama() + " (" + roleLabel + ").",
+                        "Login Berhasil",
+                        JOptionPane.INFORMATION_MESSAGE
+                    );
+                } else {
+                    JOptionPane.showMessageDialog(
+                        this,
+                        "Username atau password salah.",
+                        "Login Gagal",
+                        JOptionPane.WARNING_MESSAGE
+                    );
+                }
+            } catch (SQLException ex) {
+                JOptionPane.showMessageDialog(
+                    this,
+                    "Login gagal. Pastikan database CamSpace sudah aktif.\n"
+                    + ex.getMessage(),
+                    "Kesalahan Database",
+                    JOptionPane.ERROR_MESSAGE
+                );
+            }
         });
 
         registerLabel.addMouseListener(new java.awt.event.MouseAdapter() {
