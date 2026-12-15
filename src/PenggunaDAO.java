@@ -16,9 +16,14 @@ public class PenggunaDAO {
             stmt.setString(1, username);
             try (ResultSet rs = stmt.executeQuery()) {
                 if (rs.next()) {
-                    String hashedPassword = rs.getString("password");
-                    if (hashedPassword != null && BCrypt.checkpw(plainPassword, hashedPassword)) {
-                        return mapRow(rs);
+                    String storedPassword = rs.getString("password");
+                    if (storedPassword != null) {
+                        boolean valid = storedPassword.startsWith("$2")
+                                ? BCrypt.checkpw(plainPassword, storedPassword)
+                                : plainPassword.equals(storedPassword);
+                        if (valid) {
+                            return mapRow(rs);
+                        }
                     }
                 }
             }

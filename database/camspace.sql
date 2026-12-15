@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 08 Des 2026 pada 13.05
+-- Waktu pembuatan: 15 Des 2026 pada 14.12
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -58,7 +58,9 @@ INSERT INTO `detail_peminjaman` (`id_detail`, `id_peminjaman`, `id_peralatan`, `
 (17, 11, 16, 1),
 (18, 12, 2, 1),
 (19, 12, 17, 1),
-(20, 13, 3, 1);
+(20, 13, 3, 1),
+(21, 14, 17, 1),
+(22, 15, 2, 1);
 
 -- --------------------------------------------------------
 
@@ -154,7 +156,9 @@ INSERT INTO `peminjaman` (`id_peminjaman`, `id_user`, `tanggal_pinjam`, `tanggal
 (10, 2, '2026-11-29', '2026-12-01', 'DIKEMBALIKAN'),
 (11, 3, '2026-12-05', '2026-12-10', 'DISETUJUI'),
 (12, 4, '2026-12-08', '2026-12-12', 'MENUNGGU'),
-(13, 2, '2026-12-06', '2026-12-09', 'DITOLAK');
+(13, 2, '2026-12-06', '2026-12-09', 'DITOLAK'),
+(14, 5, '2026-12-15', '2026-12-17', 'MENUNGGU'),
+(15, 5, '2026-12-15', '2026-12-17', 'MENUNGGU');
 
 -- --------------------------------------------------------
 
@@ -247,14 +251,14 @@ CREATE TABLE `users` (
 
 INSERT INTO `users` (`id_user`, `nama`, `username`, `password`, `role`) VALUES
 (1, 'Administrator CamSpace', 'admin', 'admin123', 'ADMIN'),
-(2, 'Istiqomah Virginia', 'isti', 'isti123', 'PEMINJAM'),
-(3, 'Rifdah Asyliyah', 'rifdah', 'rifdah123', 'PEMINJAM'),
-(4, 'Siti Ananda Rahma', 'rahma', 'rahma123', 'PEMINJAM');
+(2, 'Istiqomah Virginia', 'isty', 'isty123', 'PEMINJAM'),
+(3, 'Rifdah Asyliyah', 'rifdah', '$2a$10$N9qo8uLOickgx2ZMRZoMyeIjZAgcfl7p92ldGxad68LJZdL17lhWy', 'PEMINJAM'),
+(4, 'Siti Ananda Rahma', 'rahma', 'rahma123', 'PEMINJAM'),
+(5, 'Rifdah', 'ripuy', '$2a$10$qE1vQY.nvl6Pg4K/rDYAVuAo5RPBx4Lx2rqMU/dRNTCNWPJkYvIAO', 'PEMINJAM');
 
 --
 -- Indexes for dumped tables
 --
-
 
 --
 -- Indeks untuk tabel `detail_peminjaman`
@@ -314,7 +318,7 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT untuk tabel `detail_peminjaman`
 --
 ALTER TABLE `detail_peminjaman`
-  MODIFY `id_detail` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=21;
+  MODIFY `id_detail` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=23;
 
 --
 -- AUTO_INCREMENT untuk tabel `detail_pengembalian`
@@ -332,7 +336,7 @@ ALTER TABLE `kategori`
 -- AUTO_INCREMENT untuk tabel `peminjaman`
 --
 ALTER TABLE `peminjaman`
-  MODIFY `id_peminjaman` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=14;
+  MODIFY `id_peminjaman` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
 
 --
 -- AUTO_INCREMENT untuk tabel `pengembalian`
@@ -350,7 +354,7 @@ ALTER TABLE `peralatan`
 -- AUTO_INCREMENT untuk tabel `users`
 --
 ALTER TABLE `users`
-  MODIFY `id_user` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
+  MODIFY `id_user` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=6;
 
 --
 -- Ketidakleluasaan untuk tabel pelimpahan (Dumped Tables)
