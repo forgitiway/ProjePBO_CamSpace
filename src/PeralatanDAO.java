@@ -77,11 +77,15 @@ public class PeralatanDAO {
 
     public List<Peralatan> searchByNama(String keyword) throws SQLException {
         String sql = "SELECT id_peralatan, id_kategori, nama, jenis, stok, kondisi, deskripsi "
-                   + "FROM peralatan WHERE nama LIKE ? ORDER BY nama";
+                   + "FROM peralatan WHERE nama LIKE ? OR jenis LIKE ? OR deskripsi LIKE ? "
+                   + "ORDER BY id_peralatan";
         List<Peralatan> list = new ArrayList<>();
+        String pattern = "%" + keyword + "%";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
-            stmt.setString(1, "%" + keyword + "%");
+            stmt.setString(1, pattern);
+            stmt.setString(2, pattern);
+            stmt.setString(3, pattern);
             try (ResultSet rs = stmt.executeQuery()) {
                 while (rs.next()) {
                     list.add(mapRow(rs));
@@ -144,7 +148,6 @@ public class PeralatanDAO {
             return new Tripod(id, idKategori, nama, deskripsi, stok, kondisi);
         }
 
-        // Fallback untuk jenis aksesoris lain (Gimbal, Lighting, Audio, dll.)
         final String jenisDb = jenis;
         return new Peralatan(id, idKategori, nama, deskripsi, stok, kondisi) {
             @Override

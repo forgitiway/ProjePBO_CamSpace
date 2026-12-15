@@ -4,11 +4,6 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 
 public class Registrasi extends JFrame {
-    private final Color NAVY = new Color(23, 43, 78);
-    private final Color BACKGROUND = new Color(238, 246, 255);
-    private final Color BLUE = new Color(40, 100, 232);
-    private final Color TEXT = new Color(45, 45, 45);
-
     private JTextField namaField;
     private JTextField usernameField;
     private JPasswordField passwordField;
@@ -25,32 +20,44 @@ public class Registrasi extends JFrame {
         JPanel mainPanel = new JPanel(new GridLayout(1, 2));
 
         JPanel panelKiri = new JPanel();
-        panelKiri.setBackground(NAVY);
+        panelKiri.setBackground(Theme.NAVY);
         panelKiri.setLayout(new BoxLayout(panelKiri, BoxLayout.Y_AXIS));
-        panelKiri.setBorder(new EmptyBorder(120, 50, 80, 50));
+        panelKiri.setBorder(new EmptyBorder(100, 50, 80, 50));
 
-        JLabel logo = new JLabel("CAMSPACE");
-        logo.setFont(new Font("Arial", Font.BOLD, 40));
-        logo.setForeground(Color.WHITE);
+        JPanel logoBox = Theme.createLogoBox(110, 110);
 
-        JLabel slogan = new JLabel("<html>Bergabung dan<br>Mulai Berkarya.</html>");
-        slogan.setFont(new Font("Arial", Font.BOLD, 34));
-        slogan.setForeground(Color.WHITE);
+        JLabel slogan1 = new JLabel("Bergabung dan");
+        slogan1.setFont(new Font("Arial", Font.BOLD, 34));
+        slogan1.setForeground(Color.WHITE);
+        slogan1.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-        JLabel description = new JLabel("<html>Buat akun untuk meminjam kamera dan<br>" + "peralatan produksi konten di CamSpace.</html>");
-        description.setFont(new Font("Arial", Font.PLAIN, 18));
-        description.setForeground(new Color(220, 230, 245));
+        JLabel slogan2 = new JLabel("Mulai Berkarya.");
+        slogan2.setFont(new Font("Arial", Font.BOLD, 34));
+        slogan2.setForeground(Color.WHITE);
+        slogan2.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel desc1 = new JLabel("Buat akun untuk meminjam kamera dan");
+        desc1.setFont(new Font("Arial", Font.PLAIN, 18));
+        desc1.setForeground(Theme.SUBTITLE_LIGHT);
+        desc1.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JLabel desc2 = new JLabel("peralatan produksi konten di CamSpace.");
+        desc2.setFont(new Font("Arial", Font.PLAIN, 18));
+        desc2.setForeground(Theme.SUBTITLE_LIGHT);
+        desc2.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         panelKiri.add(Box.createVerticalGlue());
-        panelKiri.add(logo);
-        panelKiri.add(Box.createVerticalStrut(85));
-        panelKiri.add(slogan);
+        panelKiri.add(logoBox);
+        panelKiri.add(Box.createVerticalStrut(45));
+        panelKiri.add(slogan1);
+        panelKiri.add(slogan2);
         panelKiri.add(Box.createVerticalStrut(25));
-        panelKiri.add(description);
+        panelKiri.add(desc1);
+        panelKiri.add(desc2);
         panelKiri.add(Box.createVerticalGlue());
 
         JPanel panelKanan = new JPanel(new GridBagLayout());
-        panelKanan.setBackground(BACKGROUND);
+        panelKanan.setBackground(Theme.BACKGROUND);
 
         JPanel formPanel = new JPanel();
         formPanel.setBackground(Color.WHITE);
@@ -60,7 +67,7 @@ public class Registrasi extends JFrame {
 
         JLabel title = new JLabel("Buat Akun");
         title.setFont(new Font("Arial", Font.BOLD, 29));
-        title.setForeground(NAVY);
+        title.setForeground(Theme.NAVY);
         title.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         JLabel subtitle = new JLabel("Daftarkan diri Anda untuk menggunakan CamSpace");
@@ -76,7 +83,7 @@ public class Registrasi extends JFrame {
         JButton registerButton = new JButton("DAFTAR");
         registerButton.setFont(new Font("Arial", Font.BOLD, 15));
         registerButton.setForeground(Color.WHITE);
-        registerButton.setBackground(BLUE);
+        registerButton.setBackground(Theme.BLUE);
         registerButton.setFocusPainted(false);
         registerButton.setBorderPainted(false);
         registerButton.setMaximumSize(new Dimension(480, 43));
@@ -85,17 +92,29 @@ public class Registrasi extends JFrame {
         registerButton.setCursor(new Cursor(Cursor.HAND_CURSOR));
         registerButton.addActionListener(e -> prosesRegistrasi());
 
-        JLabel loginLabel = new JLabel("<html>Sudah punya akun? <font color='#2864E8'>Login di sini</font></html>");
+        JPanel loginRow = new JPanel(new FlowLayout(FlowLayout.CENTER, 4, 0));
+        loginRow.setBackground(Color.WHITE);
+        loginRow.setAlignmentX(Component.LEFT_ALIGNMENT);
+        loginRow.setMaximumSize(new Dimension(480, 30));
+
+        JLabel tanyaLabel = new JLabel("Sudah punya akun?");
+        tanyaLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        tanyaLabel.setForeground(Theme.TEXT);
+
+        JLabel loginLabel = new JLabel("Login di sini");
         loginLabel.setFont(new Font("Arial", Font.BOLD, 14));
+        loginLabel.setForeground(Theme.BLUE);
         loginLabel.setCursor(new Cursor(Cursor.HAND_CURSOR));
-        loginLabel.setAlignmentX(Component.CENTER_ALIGNMENT);
         loginLabel.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override
             public void mouseClicked(java.awt.event.MouseEvent e) {
-                new Dashboard().setVisible(true);
+                new Login().setVisible(true);
                 dispose();
             }
         });
+
+        loginRow.add(tanyaLabel);
+        loginRow.add(loginLabel);
 
         formPanel.add(title);
         formPanel.add(Box.createVerticalStrut(10));
@@ -120,12 +139,13 @@ public class Registrasi extends JFrame {
 
         formPanel.add(registerButton);
         formPanel.add(Box.createVerticalStrut(20));
-        formPanel.add(loginLabel);
+        formPanel.add(loginRow);
 
         panelKanan.add(formPanel);
         mainPanel.add(panelKiri);
         mainPanel.add(panelKanan);
         add(mainPanel);
+        getRootPane().setDefaultButton(registerButton);
     }
 
     private JTextField buatTextField() {
@@ -134,7 +154,7 @@ public class Registrasi extends JFrame {
         field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         field.setPreferredSize(new Dimension(480, 40));
         field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(210, 215, 220)),
+            BorderFactory.createLineBorder(Theme.BORDER),
             new EmptyBorder(5, 10, 5, 10)
         ));
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -147,7 +167,7 @@ public class Registrasi extends JFrame {
         field.setMaximumSize(new Dimension(Integer.MAX_VALUE, 40));
         field.setPreferredSize(new Dimension(480, 40));
         field.setBorder(BorderFactory.createCompoundBorder(
-            BorderFactory.createLineBorder(new Color(210, 215, 220)),
+            BorderFactory.createLineBorder(Theme.BORDER),
             new EmptyBorder(5, 10, 5, 10)
         ));
         field.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -157,7 +177,7 @@ public class Registrasi extends JFrame {
     private void tambahLabel(JPanel panel, String teks) {
         JLabel label = new JLabel(teks);
         label.setFont(new Font("Arial", Font.BOLD, 14));
-        label.setForeground(TEXT);
+        label.setForeground(Theme.TEXT);
         label.setAlignmentX(Component.LEFT_ALIGNMENT);
         panel.add(label);
         panel.add(Box.createVerticalStrut(7));
@@ -213,7 +233,7 @@ public class Registrasi extends JFrame {
                 "Registrasi berhasil! Silakan login menggunakan akun Anda.",
                 "Registrasi Berhasil",
                 JOptionPane.INFORMATION_MESSAGE);
-            new Dashboard().setVisible(true);
+            new Login().setVisible(true);
             dispose();
 
         } catch (SQLException ex) {
