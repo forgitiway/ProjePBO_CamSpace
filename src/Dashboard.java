@@ -879,11 +879,11 @@ public class Dashboard extends JFrame {
         }
     });
 
-    panel.add(lbl, BorderLayout.NORTH);
-    panel.add(field, BorderLayout.CENTER);
-    panel.add(btnKalender, BorderLayout.EAST);
+        panel.add(lbl, BorderLayout.NORTH);
+        panel.add(field, BorderLayout.CENTER);
+        panel.add(btnKalender, BorderLayout.EAST);
 
-    return panel;
+        return panel;
     }
 
     private void prosesAjukanPeminjaman() {
@@ -891,8 +891,7 @@ public class Dashboard extends JFrame {
         int[] rows = peralatanTable.getSelectedRows();
 
         if (rows.length == 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Pilih peralatan atau klik '+ Keranjang' terlebih dahulu.");
+            JOptionPane.showMessageDialog (this,"Pilih peralatan atau klik '+ Keranjang' terlebih dahulu.");
             return;
         }
 
@@ -902,25 +901,17 @@ public class Dashboard extends JFrame {
             int stok = (int) peralatanModel.getValueAt(row, 3);
 
             if (stok <= 0) {
-                JOptionPane.showMessageDialog(this,
-                        "Stok " + nama + " sedang habis.");
+                JOptionPane.showMessageDialog (this, "Stok " + nama + " sedang habis.");
                 return;
             }
-
             keranjang.put(idPeralatan, 1);
             keranjangNama.put(idPeralatan, nama);
         }
-
         updateTombolKeranjang();
     }
-
-    tanggalPinjamTerpilih = LocalDate.now();
-    tanggalKembaliTerpilih = LocalDate.now().plusDays(2);
-
-    JDialog dialog = new JDialog(
-            this,
-            "Ajukan Peminjaman",
-            true
+        tanggalPinjamTerpilih = LocalDate.now();
+        tanggalKembaliTerpilih = LocalDate.now().plusDays(2);
+        JDialog dialog = new JDialog (this, "Ajukan Peminjaman", true
     );
 
     dialog.setSize(460, 490);
@@ -932,8 +923,7 @@ public class Dashboard extends JFrame {
     body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
     body.setBorder(new EmptyBorder(22, 24, 22, 24));
 
-    JLabel header = new JLabel(
-            "Ringkasan Barang Dipinjam (" + keranjang.size() + " jenis)"
+    JLabel header = new JLabel("Ringkasan Barang Dipinjam (" + keranjang.size() + " jenis)"
     );
 
     header.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 16));
@@ -943,13 +933,8 @@ public class Dashboard extends JFrame {
     DefaultListModel<String> listModel = new DefaultListModel<>();
 
     for (Map.Entry<Integer, Integer> entry : keranjang.entrySet()) {
-        String nama = keranjangNama.getOrDefault(
-                entry.getKey(), "ID " + entry.getKey()
-        );
-
-        listModel.addElement(
-                "• " + nama + " — " + entry.getValue() + " unit"
-        );
+        String nama = keranjangNama.getOrDefault (entry.getKey(), "ID " + entry.getKey());
+        listModel.addElement( "• " + nama + " — " + entry.getValue() + " unit");
     }
 
     JList<String> itemList = new JList<>(listModel);
