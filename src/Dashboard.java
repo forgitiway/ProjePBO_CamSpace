@@ -420,19 +420,31 @@ public class Dashboard extends JFrame {
     }
 
     private ImageIcon cariGambarPeralatan(int id, String jenis) {
-        String[] candidates = {
-            "assets/peralatan_" + id + ".png",
-            "assets/peralatan_" + id + ".jpg",
-            "assets/" + jenis.toLowerCase() + ".png",
-            "assets/" + jenis.toLowerCase() + ".jpg"
-        };
-        for (String path : candidates) {
-            File f = new File(path);
-            if (f.exists() && f.isFile()) {
-                return new ImageIcon(path);
+
+    String[] candidates = {
+        "assets/peralatan_" + id + ".png",
+        "assets/peralatan_" + id + ".jpg",
+        "../assets/peralatan_" + id + ".png",
+        "../assets/peralatan_" + id + ".jpg"
+    };
+
+    for (String path : candidates) {
+        File file = new File(path);
+
+        System.out.println("Mencari gambar: " + file.getAbsolutePath());
+
+        if (file.exists() && file.isFile()) {
+            ImageIcon icon = new ImageIcon(file.getAbsolutePath());
+
+            if (icon.getIconWidth() > 0) {
+                System.out.println("Gambar ditemukan: " + path);
+                return icon;
             }
         }
-        return null;
+    }
+
+    System.out.println("Gambar ID " + id + " tidak ditemukan!");
+    return null;
     }
 
     private JPanel buatPanelPeminjaman(boolean isAdmin) {
