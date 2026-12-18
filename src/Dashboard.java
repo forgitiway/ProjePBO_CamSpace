@@ -423,7 +423,7 @@ public class Dashboard extends JFrame {
 
     String[] candidates = {
         "assets/peralatan_" + id + ".png",
-        "assets/peralatan_" + id + ".jpg",
+        "assets/peralatan_" + id + ".jpeg",
         "../assets/peralatan_" + id + ".png",
         "../assets/peralatan_" + id + ".jpg"
     };
