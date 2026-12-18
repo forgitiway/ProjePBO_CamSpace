@@ -707,7 +707,8 @@ public class Dashboard extends JFrame {
         header.add(lblBulan, BorderLayout.CENTER);
         header.add(btnBerikutnya, BorderLayout.EAST);
 
-        JPanel panelKalender = new JPanel(new GridLayout(0, 7, 4, 4));
+        JPanel panelKalender = new JPanel(new GridLayout(0, 7, 3, 3));
+        panelKalender.setPreferredSize(new Dimension(300, 220));
         panelKalender.setBackground(Color.WHITE);
 
         JPanel panelBawah = new JPanel(new FlowLayout(FlowLayout.RIGHT));
@@ -752,10 +753,14 @@ public class Dashboard extends JFrame {
             for (int hari = 1; hari <= bulanAktif[0].lengthOfMonth(); hari++) {
                 LocalDate tanggal = bulanAktif[0].atDay(hari);
 
-                JButton btnTanggal = new JButton(String.valueOf(hari));
+                JButton btnTanggal = new JButton();
+                btnTanggal.setText(Integer.toString(hari));
+                btnTanggal.setFont(new Font("Arial", Font.PLAIN, 13));
+                btnTanggal.setHorizontalAlignment(SwingConstants.CENTER);
+                btnTanggal.setMargin(new Insets(0, 0, 0, 0));
+                btnTanggal.setPreferredSize(new Dimension(38, 32));
+                btnTanggal.setMinimumSize(new Dimension(38, 32));
                 btnTanggal.setFocusPainted(false);
-                btnTanggal.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 12));
-
                 boolean tanggalTidakValid = tanggal.isBefore(tanggalMinimum);
 
                 btnTanggal.setEnabled(!tanggalTidakValid);
