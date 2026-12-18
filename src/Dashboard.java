@@ -36,13 +36,13 @@ public class Dashboard extends JFrame {
 
     private final Map<Integer, Integer> keranjang = new LinkedHashMap<>();
     private final Map<Integer, String> keranjangNama = new LinkedHashMap<>();
+    private final Map<Integer, Integer> keranjangStok = new LinkedHashMap<>();
 
     private LocalDate tanggalPinjamTerpilih = LocalDate.now();
     private LocalDate tanggalKembaliTerpilih = LocalDate.now().plusDays(2);
 
     private JButton btnPinjam;
 
-    // Preview panel components
     private JLabel previewImageLabel;
     private JLabel previewNamaLabel;
     private JLabel previewMetaLabel;
@@ -306,7 +306,6 @@ public class Dashboard extends JFrame {
         scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
         scroll.getViewport().setBackground(Color.WHITE);
 
-        // Bottom Action Bar inside tableCard (never collides with search!)
         JPanel actionBar = new JPanel(new FlowLayout(FlowLayout.RIGHT, 8, 0));
         actionBar.setOpaque(false);
         if (isAdmin) {
@@ -326,7 +325,6 @@ public class Dashboard extends JFrame {
         tableCard.add(scroll, BorderLayout.CENTER);
         tableCard.add(actionBar, BorderLayout.SOUTH);
 
-        // Right Preview Card (Image + Full Detail)
         JPanel previewCard = buatPreviewCard();
 
         centerSplit.add(tableCard, BorderLayout.CENTER);
@@ -420,31 +418,25 @@ public class Dashboard extends JFrame {
     }
 
     private ImageIcon cariGambarPeralatan(int id, String jenis) {
-
-    String[] candidates = {
-        "assets/peralatan_" + id + ".png",
-        "assets/peralatan_" + id + ".jpeg",
-        "../assets/peralatan_" + id + ".png",
-        "../assets/peralatan_" + id + ".jpg"
-    };
-
-    for (String path : candidates) {
-        File file = new File(path);
-
-        System.out.println("Mencari gambar: " + file.getAbsolutePath());
-
-        if (file.exists() && file.isFile()) {
-            ImageIcon icon = new ImageIcon(file.getAbsolutePath());
-
-            if (icon.getIconWidth() > 0) {
-                System.out.println("Gambar ditemukan: " + path);
-                return icon;
+        String[] candidates = {
+            "assets/peralatan_" + id + ".png",
+            "assets/peralatan_" + id + ".jpeg",
+            "../assets/peralatan_" + id + ".png",
+            "../assets/peralatan_" + id + ".jpg"
+        };
+        for (String path : candidates) {
+            File file = new File(path);
+            System.out.println("Mencari gambar: " + file.getAbsolutePath());
+            if (file.exists() && file.isFile()) {
+                ImageIcon icon = new ImageIcon(file.getAbsolutePath());
+                if (icon.getIconWidth() > 0) {
+                    System.out.println("Gambar ditemukan: " + path);
+                    return icon;
+                }
             }
         }
-    }
-
-    System.out.println("Gambar ID " + id + " tidak ditemukan!");
-    return null;
+        System.out.println("Gambar ID " + id + " tidak ditemukan!");
+        return null;
     }
 
     private JPanel buatPanelPeminjaman(boolean isAdmin) {
@@ -584,8 +576,7 @@ public class Dashboard extends JFrame {
             }
             statTotalPinjam.setText(String.valueOf(list.size()));
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat peminjaman: " + ex.getMessage(),
-                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Gagal memuat peminjaman: " + ex.getMessage(), "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -630,67 +621,60 @@ public class Dashboard extends JFrame {
     }
 
         
-private void tambahKeKeranjang() {
-    int[] rows = peralatanTable.getSelectedRows();
+    private void tambahKeKeranjang() {
+        int[] rows = peralatanTable.getSelectedRows();
 
-    if (rows.length == 0) {
-        JOptionPane.showMessageDialog(this,
-                "Pilih peralatan terlebih dahulu.");
-        return;
-    }
-
-    for (int row : rows) {
-        int idPeralatan = (int) peralatanModel.getValueAt(row, 0);
-        String nama = String.valueOf(peralatanModel.getValueAt(row, 1));
-        int stok = (int) peralatanModel.getValueAt(row, 3);
-
-        // Cek jumlah barang yang sudah ada di keranjang
-        int jumlahDiKeranjang = keranjang.getOrDefault(idPeralatan, 0);
-
-        // Hitung sisa stok yang masih boleh dipilih
-        int sisaStok = stok - jumlahDiKeranjang;
-
-        if (sisaStok <= 0) {
-            JOptionPane.showMessageDialog(this,
-                    "Stok " + nama + " sudah mencapai batas maksimal.");
-            continue;
-        }
-
-        // Spinner jumlah pinjaman dengan batas maksimal stok
-        JSpinner spinnerJumlah = new JSpinner(
-                new SpinnerNumberModel(1, 1, sisaStok, 1)
-        );
-
-        JPanel panelInput = new JPanel(new GridLayout(0, 1, 5, 5));
-        panelInput.add(new JLabel("Nama: " + nama));
-        panelInput.add(new JLabel("Stok tersedia: " + stok));
-        panelInput.add(new JLabel("Sudah di keranjang: " + jumlahDiKeranjang));
-        panelInput.add(new JLabel("Maksimal tambahan: " + sisaStok));
-        panelInput.add(new JLabel("Jumlah yang ingin dipinjam:"));
-        panelInput.add(spinnerJumlah);
-
-        int hasil = JOptionPane.showConfirmDialog(
-                this,
-                panelInput,
-                "Pilih Jumlah Peminjaman",
-                JOptionPane.OK_CANCEL_OPTION,
-                JOptionPane.PLAIN_MESSAGE
-        );
-
-        if (hasil != JOptionPane.OK_OPTION) {
+        if (rows.length == 0) {
+            JOptionPane.showMessageDialog(this, "Pilih peralatan terlebih dahulu.");
             return;
         }
 
-        int jumlah = (int) spinnerJumlah.getValue();
+        for (int row : rows) {
+            int idPeralatan = (int) peralatanModel.getValueAt(row, 0);
+            String nama = String.valueOf(peralatanModel.getValueAt(row, 1));
+            int stok = (int) peralatanModel.getValueAt(row, 3);
 
-        // Simpan jumlah barang ke keranjang
-        keranjang.put(idPeralatan, jumlahDiKeranjang + jumlah);
-        keranjangNama.put(idPeralatan, nama);
+            // Cek jumlah barang yang sudah ada di keranjang
+            int jumlahDiKeranjang = keranjang.getOrDefault(idPeralatan, 0);
+
+            // Hitung sisa stok yang masih boleh dipilih
+            int sisaStok = stok - jumlahDiKeranjang;
+
+            if (sisaStok <= 0) {
+                JOptionPane.showMessageDialog(this, "Stok " + nama + " sudah mencapai batas maksimal.");
+                continue;
+            }
+
+            JSpinner spinnerJumlah = new JSpinner(new SpinnerNumberModel(1, 1, sisaStok, 1));
+
+            JPanel panelInput = new JPanel(new GridLayout(0, 1, 5, 5));
+            panelInput.add(new JLabel("Nama: " + nama));
+            panelInput.add(new JLabel("Stok tersedia: " + stok));
+            panelInput.add(new JLabel("Sudah di keranjang: " + jumlahDiKeranjang));
+            panelInput.add(new JLabel("Maksimal tambahan: " + sisaStok));
+            panelInput.add(new JLabel("Jumlah yang ingin dipinjam:"));
+            panelInput.add(spinnerJumlah);
+
+            int hasil = JOptionPane.showConfirmDialog(
+                    this,
+                    panelInput,
+                    "Pilih Jumlah Peminjaman",
+                    JOptionPane.OK_CANCEL_OPTION,
+                    JOptionPane.PLAIN_MESSAGE
+            );
+
+            if (hasil != JOptionPane.OK_OPTION) {
+                return;
+            }
+
+            int jumlah = (int) spinnerJumlah.getValue();
+
+            keranjang.put(idPeralatan, jumlahDiKeranjang + jumlah);
+            keranjangNama.put(idPeralatan, nama);
+            keranjangStok.put(idPeralatan, stok);
+        }
+        updateTombolKeranjang();
     }
-
-    updateTombolKeranjang();
-}
-
 
         private LocalDate tampilkanKalender(
             LocalDate tanggalAwal,
@@ -881,9 +865,7 @@ private void tambahKeKeranjang() {
         } else {
             tanggalKembaliTerpilih = hasil;
         }
-
-        field.setText(
-                tanggalPinjam
+        field.setText (tanggalPinjam
                         ? tanggalPinjamTerpilih.toString()
                         : tanggalKembaliTerpilih.toString()
         );
@@ -902,9 +884,9 @@ private void tambahKeKeranjang() {
     panel.add(btnKalender, BorderLayout.EAST);
 
     return panel;
-}
+    }
 
-   private void prosesAjukanPeminjaman() {
+    private void prosesAjukanPeminjaman() {
     if (keranjang.isEmpty()) {
         int[] rows = peralatanTable.getSelectedRows();
 
@@ -978,32 +960,16 @@ private void tambahKeKeranjang() {
     listScroll.setPreferredSize(new Dimension(400, 110));
     listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-    JPanel fieldPinjam = buatFieldTanggal(
-            "Tanggal Pinjam", true
-    );
-
-    JPanel fieldKembali = buatFieldTanggal(
-            "Tanggal Rencana Kembali", false
-    );
-
-    JPanel btnRow = new JPanel(
-            new FlowLayout(FlowLayout.RIGHT, 8, 0)
-    );
+    JPanel fieldPinjam = buatFieldTanggal ("Tanggal Pinjam", true);
+    JPanel fieldKembali = buatFieldTanggal ("Tanggal Rencana Kembali", false);
+    JPanel btnRow = new JPanel (new FlowLayout(FlowLayout.RIGHT, 8, 0));
 
     btnRow.setOpaque(false);
     btnRow.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-    JButton btnKosongkan = Theme.createButton(
-            "Kosongkan", Theme.DANGER, Color.WHITE
-    );
-
-    JButton btnBatal = Theme.createButton(
-            "Batal", new Color(226, 232, 240), Theme.TEXT
-    );
-
-    JButton btnKirim = Theme.createButton(
-            "Kirim Pengajuan", Theme.BLUE, Color.WHITE
-    );
+    JButton btnKosongkan = Theme.createButton ("Kosongkan", Theme.DANGER, Color.WHITE);
+    JButton btnBatal = Theme.createButton ("Batal", new Color(226, 232, 240), Theme.TEXT);
+    JButton btnKirim = Theme.createButton ("Kirim Pengajuan", Theme.BLUE, Color.WHITE);
 
     btnKosongkan.addActionListener(e -> {
         keranjang.clear();
@@ -1013,24 +979,19 @@ private void tambahKeKeranjang() {
     });
 
     btnBatal.addActionListener(e -> dialog.dispose());
-
     btnKirim.addActionListener(e -> {
         try {
             LocalDate pinjam = tanggalPinjamTerpilih;
             LocalDate kembali = tanggalKembaliTerpilih;
 
             if (pinjam.isBefore(LocalDate.now())) {
-                JOptionPane.showMessageDialog(dialog,
-                        "Tanggal pinjam tidak boleh sebelum hari ini.");
+                JOptionPane.showMessageDialog (dialog,"Tanggal pinjam tidak boleh sebelum hari ini.");
                 return;
             }
-
             if (kembali.isBefore(pinjam)) {
-                JOptionPane.showMessageDialog(dialog,
-                        "Tanggal kembali tidak boleh sebelum tanggal pinjam.");
+                JOptionPane.showMessageDialog (dialog,"Tanggal kembali tidak boleh sebelum tanggal pinjam.");
                 return;
             }
-
             peminjamanDAO.ajukanPeminjaman(
                     currentUser.getIdPengguna(),
                     pinjam.toString(),
@@ -1046,8 +1007,7 @@ private void tambahKeKeranjang() {
 
             dialog.dispose();
 
-            JOptionPane.showMessageDialog(this,
-                    "Pengajuan peminjaman berhasil dikirim (Status: MENUNGGU).");
+            JOptionPane.showMessageDialog (this,"Pengajuan peminjaman berhasil dikirim (Status: MENUNGGU).");
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
