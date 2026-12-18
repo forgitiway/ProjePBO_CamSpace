@@ -629,58 +629,68 @@ public class Dashboard extends JFrame {
         }
     }
 
-        private void tambahKeKeranjang() {
-        int[] rows = peralatanTable.getSelectedRows();
+        
+private void tambahKeKeranjang() {
+    int[] rows = peralatanTable.getSelectedRows();
 
-        if (rows.length == 0) {
+    if (rows.length == 0) {
+        JOptionPane.showMessageDialog(this,
+                "Pilih peralatan terlebih dahulu.");
+        return;
+    }
+
+    for (int row : rows) {
+        int idPeralatan = (int) peralatanModel.getValueAt(row, 0);
+        String nama = String.valueOf(peralatanModel.getValueAt(row, 1));
+        int stok = (int) peralatanModel.getValueAt(row, 3);
+
+        // Cek jumlah barang yang sudah ada di keranjang
+        int jumlahDiKeranjang = keranjang.getOrDefault(idPeralatan, 0);
+
+        // Hitung sisa stok yang masih boleh dipilih
+        int sisaStok = stok - jumlahDiKeranjang;
+
+        if (sisaStok <= 0) {
             JOptionPane.showMessageDialog(this,
-                    "Pilih peralatan terlebih dahulu (bisa tahan Ctrl untuk pilih banyak).");
+                    "Stok " + nama + " sudah mencapai batas maksimal.");
+            continue;
+        }
+
+        // Spinner jumlah pinjaman dengan batas maksimal stok
+        JSpinner spinnerJumlah = new JSpinner(
+                new SpinnerNumberModel(1, 1, sisaStok, 1)
+        );
+
+        JPanel panelInput = new JPanel(new GridLayout(0, 1, 5, 5));
+        panelInput.add(new JLabel("Nama: " + nama));
+        panelInput.add(new JLabel("Stok tersedia: " + stok));
+        panelInput.add(new JLabel("Sudah di keranjang: " + jumlahDiKeranjang));
+        panelInput.add(new JLabel("Maksimal tambahan: " + sisaStok));
+        panelInput.add(new JLabel("Jumlah yang ingin dipinjam:"));
+        panelInput.add(spinnerJumlah);
+
+        int hasil = JOptionPane.showConfirmDialog(
+                this,
+                panelInput,
+                "Pilih Jumlah Peminjaman",
+                JOptionPane.OK_CANCEL_OPTION,
+                JOptionPane.PLAIN_MESSAGE
+        );
+
+        if (hasil != JOptionPane.OK_OPTION) {
             return;
         }
 
-        for (int row : rows) {
-            int idPeralatan = (int) peralatanModel.getValueAt(row, 0);
-            String nama = String.valueOf(peralatanModel.getValueAt(row, 1));
-            int stok = (int) peralatanModel.getValueAt(row, 3);
+        int jumlah = (int) spinnerJumlah.getValue();
 
-            int jumlahDiKeranjang = keranjang.getOrDefault(idPeralatan, 0);
-            int stokTersisa = stok - jumlahDiKeranjang;
-
-            if (stokTersisa <= 0) {
-                JOptionPane.showMessageDialog(this,
-                        "Stok " + nama + " sudah mencapai batas maksimum.");
-                continue;
-            }
-
-            JSpinner spinnerJumlah = new JSpinner(
-                    new SpinnerNumberModel(1, 1, stokTersisa, 1)
-            );
-
-            JPanel inputPanel = new JPanel(new FlowLayout(FlowLayout.LEFT));
-            inputPanel.add(new JLabel("Jumlah " + nama + ":"));
-            inputPanel.add(spinnerJumlah);
-            inputPanel.add(new JLabel("Maksimal " + stokTersisa + " unit"));
-
-            int pilihan = JOptionPane.showConfirmDialog(
-                    this,
-                    inputPanel,
-                    "Pilih Jumlah Peralatan",
-                    JOptionPane.OK_CANCEL_OPTION,
-                    JOptionPane.PLAIN_MESSAGE
-            );
-
-            if (pilihan != JOptionPane.OK_OPTION) {
-                continue;
-            }
-
-            int jumlah = (int) spinnerJumlah.getValue();
-
-            keranjang.put(idPeralatan, jumlahDiKeranjang + jumlah);
-            keranjangNama.put(idPeralatan, nama);
-        }
-
-        updateTombolKeranjang();
+        // Simpan jumlah barang ke keranjang
+        keranjang.put(idPeralatan, jumlahDiKeranjang + jumlah);
+        keranjangNama.put(idPeralatan, nama);
     }
+
+    updateTombolKeranjang();
+}
+
 
         private LocalDate tampilkanKalender(
             LocalDate tanggalAwal,
