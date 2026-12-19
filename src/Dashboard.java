@@ -540,6 +540,15 @@ public class Dashboard extends JFrame {
             List<Peralatan> items = keyword.isEmpty()
                     ? peralatanDAO.findAll()
                     : peralatanDAO.searchByNama(keyword);
+            System.out.println("=== CEK STOK PERALATAN ===");
+        for (Peralatan p : items) {
+            System.out.println(
+                "ID: " + p.getId()
+                + " | Nama: " + p.getNama()
+                + " | Jenis: " + p.getJenis()
+                + " | Stok: " + p.getStok()
+            );
+        }
             int totalJenis = 0;
             int totalStok = 0;
             for (Peralatan p : items) {
@@ -733,7 +742,7 @@ public class Dashboard extends JFrame {
             lblBulan.setText(
                     bulanAktif[0].getMonth().getDisplayName(
                             TextStyle.FULL,
-                            new Locale("id", "ID")
+                            new Locale ("id", "ID")
                     ) + " " + bulanAktif[0].getYear()
             );
 
@@ -906,6 +915,7 @@ public class Dashboard extends JFrame {
             }
             keranjang.put(idPeralatan, 1);
             keranjangNama.put(idPeralatan, nama);
+            keranjangStok.put(idPeralatan, stok);
         }
         updateTombolKeranjang();
     }
@@ -930,20 +940,63 @@ public class Dashboard extends JFrame {
     header.setForeground(Theme.NAVY);
     header.setAlignmentX(Component.LEFT_ALIGNMENT);
 
-    DefaultListModel<String> listModel = new DefaultListModel<>();
+    
+    JPanel panelDaftarBarang = new JPanel();
+    panelDaftarBarang.setLayout(new BoxLayout(panelDaftarBarang, BoxLayout.Y_AXIS));
+    panelDaftarBarang.setBackground(Color.WHITE);
+
+    Map<Integer, JSpinner> spinnerJumlahBarang = new LinkedHashMap<>();
 
     for (Map.Entry<Integer, Integer> entry : keranjang.entrySet()) {
-        String nama = keranjangNama.getOrDefault (entry.getKey(), "ID " + entry.getKey());
-        listModel.addElement( "• " + nama + " — " + entry.getValue() + " unit");
-    }
 
-    JList<String> itemList = new JList<>(listModel);
-    itemList.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 13));
+    int id = entry.getKey();
+    String nama = keranjangNama.getOrDefault(id, "ID " + id);
+    int stok = keranjangStok.get(id);
 
-    JScrollPane listScroll = new JScrollPane(itemList);
-    listScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 110));
-    listScroll.setPreferredSize(new Dimension(400, 110));
-    listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+    int jumlahAwal = Math.min(entry.getValue(), stok);
+
+    JSpinner spinner = new JSpinner(
+        new SpinnerNumberModel(jumlahAwal, 1, stok, 1)
+    );
+
+    spinner.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 13));
+    spinner.setPreferredSize(new Dimension(75, 32));
+
+    spinnerJumlahBarang.put(id, spinner);
+
+    JPanel infoBarang = new JPanel();
+    infoBarang.setOpaque(false);
+    infoBarang.setLayout(new BoxLayout(infoBarang, BoxLayout.Y_AXIS));
+
+    JLabel lblNama = new JLabel(nama);
+    lblNama.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 13));
+    lblNama.setForeground(Theme.NAVY);
+
+    JLabel lblStok = new JLabel("Stok tersedia: " + stok + " unit");
+    lblStok.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 11));
+    lblStok.setForeground(Theme.MUTED);
+
+    infoBarang.add(lblNama);
+    infoBarang.add(Box.createVerticalStrut(3));
+    infoBarang.add(lblStok);
+
+    JPanel barisBarang = new JPanel(new BorderLayout(10, 0));
+    barisBarang.setBackground(Color.WHITE);
+    barisBarang.setBorder(new EmptyBorder(8, 5, 8, 5));
+    barisBarang.setMaximumSize(new Dimension(Integer.MAX_VALUE, 55));
+
+    barisBarang.add(infoBarang, BorderLayout.CENTER);
+    barisBarang.add(spinner, BorderLayout.EAST);
+
+    panelDaftarBarang.add(barisBarang);
+    panelDaftarBarang.add(new JSeparator());
+}
+
+JScrollPane listScroll = new JScrollPane(panelDaftarBarang);
+listScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+listScroll.setPreferredSize(new Dimension(400, 150));
+listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
+
 
     JPanel fieldPinjam = buatFieldTanggal ("Tanggal Pinjam", true);
     JPanel fieldKembali = buatFieldTanggal ("Tanggal Rencana Kembali", false);
