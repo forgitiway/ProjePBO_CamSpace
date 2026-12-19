@@ -80,6 +80,28 @@ public class Registrasi extends JFrame {
         passwordField = buatPasswordField();
         konfirmasiField = buatPasswordField();
 
+        JCheckBox lihatPassword = new JCheckBox("Lihat Password");
+        lihatPassword.setFont(new Font("Arial", Font.PLAIN, 12));
+        lihatPassword.setForeground(Theme.MUTED);
+        lihatPassword.setBackground(Color.WHITE);
+        lihatPassword.setFocusPainted(false);
+        lihatPassword.setCursor(new Cursor(Cursor.HAND_CURSOR));
+        lihatPassword.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        // Simpan karakter penyamaran password
+        char echoPassword = passwordField.getEchoChar();
+        char echoKonfirmasi = konfirmasiField.getEchoChar();
+
+        lihatPassword.addActionListener(e -> {
+            if (lihatPassword.isSelected()) {
+                passwordField.setEchoChar((char) 0);
+                konfirmasiField.setEchoChar((char) 0);
+            } else {
+                passwordField.setEchoChar(echoPassword);
+                konfirmasiField.setEchoChar(echoKonfirmasi);
+            }
+        });
+
         JButton registerButton = new JButton("DAFTAR");
         registerButton.setFont(new Font("Arial", Font.BOLD, 15));
         registerButton.setForeground(Color.WHITE);
@@ -135,7 +157,9 @@ public class Registrasi extends JFrame {
 
         tambahLabel(formPanel, "Konfirmasi Password");
         formPanel.add(konfirmasiField);
-        formPanel.add(Box.createVerticalStrut(20));
+        formPanel.add(Box.createVerticalStrut(5));
+        formPanel.add(lihatPassword);
+        formPanel.add(Box.createVerticalStrut(15));
 
         formPanel.add(registerButton);
         formPanel.add(Box.createVerticalStrut(20));
@@ -183,72 +207,105 @@ public class Registrasi extends JFrame {
         panel.add(Box.createVerticalStrut(7));
     }
 
-    private void prosesRegistrasi() {
-        String nama = namaField.getText().trim();
-        String username = usernameField.getText().trim();
-        String password = new String(passwordField.getPassword());
-        String konfirmasi = new String(konfirmasiField.getPassword());
+    
+private void prosesRegistrasi() {
+    String nama = namaField.getText().trim();
+    String username = usernameField.getText().trim();
+    String password = new String(passwordField.getPassword());
+    String konfirmasi = new String(konfirmasiField.getPassword());
 
-        if (nama.isEmpty() || username.isEmpty() || password.isEmpty() || konfirmasi.isEmpty()) {
+    // Validasi kolom kosong
+    if (nama.isEmpty() || username.isEmpty()
+            || password.isEmpty() || konfirmasi.isEmpty()) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Semua kolom wajib diisi.",
+            "Peringatan",
+            JOptionPane.WARNING_MESSAGE
+        );
+        return;
+    }
+
+    // Validasi nama lengkap tidak boleh sama dengan username
+    if (nama.equalsIgnoreCase(username)) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Nama lengkap tidak boleh sama dengan username.",
+            "Registrasi Gagal",
+            JOptionPane.WARNING_MESSAGE
+        );
+        usernameField.requestFocusInWindow();
+        return;
+    }
+
+    // Validasi username
+    if (username.length() < 4) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Username minimal 4 karakter.",
+            "Peringatan",
+            JOptionPane.WARNING_MESSAGE
+        );
+        usernameField.requestFocusInWindow();
+        return;
+    }
+
+    // Validasi password
+    if (password.length() < 6) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Password minimal 6 karakter.",
+            "Peringatan",
+            JOptionPane.WARNING_MESSAGE
+        );
+        passwordField.requestFocusInWindow();
+        return;
+    }
+
+    // Validasi konfirmasi password
+    if (!password.equals(konfirmasi)) {
+        JOptionPane.showMessageDialog(
+            this,
+            "Konfirmasi password tidak cocok.",
+            "Peringatan",
+            JOptionPane.WARNING_MESSAGE
+        );
+        konfirmasiField.requestFocusInWindow();
+        return;
+    }
+
+    // Proses penyimpanan akun
+    try {
+        penggunaDAO.register(nama, username, password);
+
+        JOptionPane.showMessageDialog(
+            this,
+            "Registrasi berhasil! Silakan login menggunakan akun Anda.",
+            "Registrasi Berhasil",
+            JOptionPane.INFORMATION_MESSAGE
+        );
+
+        new Login().setVisible(true);
+        dispose();
+
+    } catch (SQLException ex) {
+        if (ex.getErrorCode() == 1062) {
             JOptionPane.showMessageDialog(
                 this,
-                "Semua kolom wajib diisi.",
-                "Peringatan",
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        if (username.length() < 4) {
+                "Username sudah digunakan. Silakan pilih username lain.",
+                "Registrasi Gagal",
+                JOptionPane.WARNING_MESSAGE
+            );
+        } else {
             JOptionPane.showMessageDialog(
                 this,
-                "Username minimal 4 karakter.",
-                "Peringatan",
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        if (password.length() < 6) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Password minimal 6 karakter.",
-                "Peringatan",
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        if (!password.equals(konfirmasi)) {
-            JOptionPane.showMessageDialog(
-                this,
-                "Konfirmasi password tidak cocok.",
-                "Peringatan",
-                JOptionPane.WARNING_MESSAGE);
-            return;
-        }
-
-        try {
-            penggunaDAO.register(nama, username, password);
-
-            JOptionPane.showMessageDialog(
-                this,
-                "Registrasi berhasil! Silakan login menggunakan akun Anda.",
-                "Registrasi Berhasil",
-                JOptionPane.INFORMATION_MESSAGE);
-            new Login().setVisible(true);
-            dispose();
-
-        } catch (SQLException ex) {
-            if (ex.getErrorCode() == 1062) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Username sudah digunakan. Silakan pilih username lain.",
-                    "Registrasi Gagal", JOptionPane.WARNING_MESSAGE);
-            } else {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Registrasi gagal. Pastikan database CamSpace sudah aktif.\n"
-                    + ex.getMessage(),
-                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-            }
+                "Registrasi gagal. Pastikan database CamSpace sudah aktif.\n"
+                + ex.getMessage(),
+                "Kesalahan Database",
+                JOptionPane.ERROR_MESSAGE
+            );
         }
     }
+}
+
 }
