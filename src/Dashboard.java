@@ -126,6 +126,11 @@ public class Dashboard extends JFrame {
             loadPeminjaman();
             cardLayout.show(contentPanel, "PEMINJAMAN");
         });
+        btnNavPengembalian.addActionListener(e -> {
+            setActiveNavPengembalian();
+            loadPengembalian();
+            cardLayout.show(contentPanel, "PENGEMBALIAN");
+        });
         btnLogout.addActionListener(e -> {
             new Login().setVisible(true);
             dispose();
@@ -147,6 +152,7 @@ public class Dashboard extends JFrame {
         contentPanel.setBackground(Theme.BACKGROUND);
         contentPanel.add(buatPanelPeralatan(isAdmin), "PERALATAN");
         contentPanel.add(buatPanelPeminjaman(isAdmin), "PEMINJAMAN");
+        contentPanel.add(buatPanelPengembalian(isAdmin), "PENGEMBALIAN");
 
         root.add(sidebar, BorderLayout.WEST);
         root.add(contentPanel, BorderLayout.CENTER);
@@ -551,6 +557,78 @@ private void setActiveNavPengembalian() {
         return panel;
     }
 
+
+private JPanel buatPanelPengembalian(boolean isAdmin) {
+
+    JPanel panel = new JPanel(new BorderLayout(15, 15));
+    panel.setBackground(Theme.BACKGROUND);
+    panel.setBorder(new EmptyBorder(25, 25, 25, 25));
+
+    // HEADER
+    JLabel title = new JLabel("Data Pengembalian");
+    title.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 22));
+    title.setForeground(Theme.NAVY);
+
+    JLabel subtitle = new JLabel(
+            isAdmin
+                    ? "Kelola pengajuan pengembalian peralatan."
+                    : "Riwayat pengembalian peralatan kamu."
+    );
+    subtitle.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 12));
+    subtitle.setForeground(Theme.MUTED);
+
+    JPanel header = new JPanel();
+    header.setOpaque(false);
+    header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+    header.add(title);
+    header.add(Box.createVerticalStrut(5));
+    header.add(subtitle);
+
+    // TABEL PENGEMBALIAN
+    String[] kolom = {
+        "ID Pengembalian",
+        "ID Peminjaman",
+        "Tanggal Kembali",
+        "Catatan",
+        "Status"
+    };
+
+    pengembalianModel = new DefaultTableModel(kolom, 0) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+
+    pengembalianTable = new JTable(pengembalianModel);
+    pengembalianTable.setRowHeight(35);
+    pengembalianTable.setFont(
+            new Font(Theme.FONT_FAMILY, Font.PLAIN, 12)
+    );
+
+    pengembalianTable.getTableHeader().setFont(
+            new Font(Theme.FONT_FAMILY, Font.BOLD, 12)
+    );
+
+    pengembalianTable.setSelectionMode(
+            ListSelectionModel.SINGLE_SELECTION
+    );
+
+    JScrollPane scroll = new JScrollPane(pengembalianTable);
+    scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+
+    JPanel content = new JPanel(new BorderLayout());
+    content.setBackground(Color.WHITE);
+    content.setBorder(new EmptyBorder(15, 15, 15, 15));
+    content.add(scroll, BorderLayout.CENTER);
+
+    panel.add(header, BorderLayout.NORTH);
+    panel.add(content, BorderLayout.CENTER);
+
+    return panel;
+}
+
+
     private void loadPeralatan(String keyword, String jenisFilter) {
         try {
             peralatanModel.setRowCount(0);
@@ -605,6 +683,36 @@ private void setActiveNavPengembalian() {
             JOptionPane.showMessageDialog(this, "Gagal memuat peminjaman: " + ex.getMessage(), "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
         }
     }
+
+
+    private void loadPengembalian() {
+        pengembalianModel.setRowCount(0);
+
+        try {
+            List<Pengembalian> list = (currentUser instanceof Admin)
+                    ? pengembalianDAO.findAll()
+                    : pengembalianDAO.findByUser(currentUser.getIdPengguna());
+
+            for (Pengembalian pg : list) {
+                pengembalianModel.addRow(new Object[]{
+                    pg.getIdPengembalian(),
+                    pg.getIdPeminjaman(),
+                    pg.getTanggalKembali(),
+                    pg.getCatatan(),
+                    pg.getStatusPengembalian()
+                });
+            }
+
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memuat data pengembalian: " + ex.getMessage(),
+                    "Kesalahan Database",
+                    JOptionPane.ERROR_MESSAGE
+            );
+        }
+    }
+
 
     private void prosesUpdateStok() {
         int row = peralatanTable.getSelectedRow();

@@ -11,82 +11,158 @@ import java.util.Map;
 public class PengembalianDAO {
 
     // Mengajukan pengembalian beserta detail kondisi barang
-    public int ajukanPengembalian(
-            int idPeminjaman,
-            String tanggalKembali,
-            String catatan,
-            Map<Integer, Integer> detailPeralatan,
-            Map<Integer, String> kondisiBarang) throws SQLException {
+    
 
-        if (detailPeralatan == null || detailPeralatan.isEmpty()
-                || kondisiBarang == null
-                || !detailPeralatan.keySet().equals(kondisiBarang.keySet())) {
-            throw new IllegalArgumentException("Detail dan kondisi barang tidak valid.");
-        }
+public int ajukanPengembalian(
+        int idPeminjaman,
+        String tanggalKembali,
+        String catatan,
+        Map<Integer, Integer> detailPeralatan,
+        Map<Integer, String> kondisiBarang) throws SQLException {
 
-        String sqlHeader = "INSERT INTO pengembalian "
-                + "(id_peminjaman, tanggal_kembali, catatan) "
-                + "VALUES (?, ?, ?)";
+    if (detailPeralatan == null || detailPeralatan.isEmpty()
+            || kondisiBarang == null
+            || !detailPeralatan.keySet().equals(kondisiBarang.keySet())) {
+        throw new IllegalArgumentException("Detail dan kondisi barang tidak valid.");
+    }
 
-        String sqlDetail = "INSERT INTO detail_pengembalian "
-                + "(id_pengembalian, id_peralatan, jumlah, kondisi_kembali) "
-                + "VALUES (?, ?, ?, ?)";
+    String sqlCekPeminjaman =
+            "SELECT status FROM peminjaman WHERE id_peminjaman = ? FOR UPDATE";
 
-        try (Connection conn = DatabaseConnection.getConnection()) {
-            conn.setAutoCommit(false);
+    String sqlCekPengembalian =
+            "SELECT id_pengembalian FROM pengembalian "
+            + "WHERE id_peminjaman = ? "
+            + "AND status_pengembalian IN ('MENUNGGU', 'DISETUJUI')";
+
+    String sqlAmbilDetailPeminjaman =
+            "SELECT id_peralatan, jumlah "
+            + "FROM detail_peminjaman "
+            + "WHERE id_peminjaman = ?";
+
+    String sqlHeader =
+            "INSERT INTO pengembalian "
+            + "(id_peminjaman, tanggal_kembali, catatan) "
+            + "VALUES (?, ?, ?)";
+
+    String sqlDetail =
+            "INSERT INTO detail_pengembalian "
+            + "(id_pengembalian, id_peralatan, jumlah, kondisi_kembali) "
+            + "VALUES (?, ?, ?, ?)";
+
+    try (Connection conn = DatabaseConnection.getConnection()) {
+        conn.setAutoCommit(false);
+
+        try {
+            // 1. Pastikan peminjaman berstatus DISETUJUI
+            try (PreparedStatement stmt = conn.prepareStatement(sqlCekPeminjaman)) {
+                stmt.setInt(1, idPeminjaman);
+
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (!rs.next() || !"DISETUJUI".equals(rs.getString("status"))) {
+                        throw new SQLException(
+                                "Pengembalian hanya bisa diajukan untuk peminjaman yang sudah disetujui."
+                        );
+                    }
+                }
+            }
+
+            // 2. Cegah pengajuan pengembalian ganda
+            try (PreparedStatement stmt = conn.prepareStatement(sqlCekPengembalian)) {
+                stmt.setInt(1, idPeminjaman);
+
+                try (ResultSet rs = stmt.executeQuery()) {
+                    if (rs.next()) {
+                        throw new SQLException(
+                                "Pengajuan pengembalian untuk peminjaman ini sudah ada."
+                        );
+                    }
+                }
+            }
+
+            // 3. Validasi barang dan jumlah yang dikembalikan
+            Map<Integer, Integer> detailDipinjam = new java.util.HashMap<>();
+
+            try (PreparedStatement stmt = conn.prepareStatement(sqlAmbilDetailPeminjaman)) {
+                stmt.setInt(1, idPeminjaman);
+
+                try (ResultSet rs = stmt.executeQuery()) {
+                    while (rs.next()) {
+                        detailDipinjam.put(
+                                rs.getInt("id_peralatan"),
+                                rs.getInt("jumlah")
+                        );
+                    }
+                }
+            }
+
+            if (detailDipinjam.isEmpty()
+                    || !detailDipinjam.equals(detailPeralatan)) {
+                throw new SQLException(
+                        "Barang atau jumlah pengembalian tidak sesuai dengan data peminjaman."
+                );
+            }
+
+            // 4. Simpan data utama pengembalian
+            int idPengembalian;
 
             try (PreparedStatement stmtHeader = conn.prepareStatement(
-                        sqlHeader, Statement.RETURN_GENERATED_KEYS);
-                 PreparedStatement stmtDetail = conn.prepareStatement(sqlDetail)) {
+                    sqlHeader, Statement.RETURN_GENERATED_KEYS)) {
 
                 stmtHeader.setInt(1, idPeminjaman);
                 stmtHeader.setDate(2, Date.valueOf(tanggalKembali));
                 stmtHeader.setString(3, catatan);
-
                 stmtHeader.executeUpdate();
 
-                int idPengembalian = -1;
-
                 try (ResultSet keys = stmtHeader.getGeneratedKeys()) {
-                    if (keys.next()) {
-                        idPengembalian = keys.getInt(1);
+                    if (!keys.next()) {
+                        throw new SQLException("Gagal mendapatkan ID pengembalian.");
                     }
-                }
 
-                if (idPengembalian == -1) {
-                    throw new SQLException("Gagal mendapatkan ID pengembalian.");
+                    idPengembalian = keys.getInt(1);
                 }
+            }
+
+            // 5. Simpan detail barang dan kondisinya
+            try (PreparedStatement stmtDetail = conn.prepareStatement(sqlDetail)) {
 
                 for (Map.Entry<Integer, Integer> entry : detailPeralatan.entrySet()) {
                     int idPeralatan = entry.getKey();
                     int jumlah = entry.getValue();
                     String kondisi = kondisiBarang.get(idPeralatan);
 
-                    if (jumlah <= 0 || kondisi == null || kondisi.trim().isEmpty()) {
+                    if (jumlah <= 0
+                            || kondisi == null
+                            || !(kondisi.equalsIgnoreCase("BAIK")
+                            || kondisi.equalsIgnoreCase("RUSAK"))) {
                         throw new IllegalArgumentException(
-                                "Jumlah dan kondisi barang harus diisi.");
+                                "Jumlah atau kondisi barang tidak valid."
+                        );
                     }
 
                     stmtDetail.setInt(1, idPengembalian);
                     stmtDetail.setInt(2, idPeralatan);
                     stmtDetail.setInt(3, jumlah);
-                    stmtDetail.setString(4, kondisi);
+                    stmtDetail.setString(4, kondisi.toUpperCase());
                     stmtDetail.addBatch();
                 }
 
                 stmtDetail.executeBatch();
-
-                conn.commit();
-                return idPengembalian;
-
-            } catch (SQLException | RuntimeException ex) {
-                conn.rollback();
-                throw ex;
-            } finally {
-                conn.setAutoCommit(true);
             }
+
+            conn.commit();
+            return idPengembalian;
+
+        } catch (SQLException | RuntimeException ex) {
+            conn.rollback();
+            throw ex;
+
+        } finally {
+            conn.setAutoCommit(true);
         }
     }
+}
+
+
 
     // Mengambil seluruh data pengembalian
     public List<Pengembalian> findAll() throws SQLException {
@@ -309,9 +385,5 @@ public class PengembalianDAO {
 
             return stmt.executeUpdate() > 0;
         }
-    }
-
-
-
-    
+    }   
 }
