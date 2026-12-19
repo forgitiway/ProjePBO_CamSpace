@@ -92,6 +92,7 @@ public class Login extends JFrame {
         passwordLabel.setForeground(Theme.TEXT);
         passwordLabel.setAlignmentX(Component.LEFT_ALIGNMENT);
 
+
         JPasswordField passwordField = new JPasswordField();
         passwordField.setFont(new Font("Arial", Font.PLAIN, 15));
         passwordField.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
@@ -101,6 +102,23 @@ public class Login extends JFrame {
             new EmptyBorder(5, 10, 5, 10)
         ));
         passwordField.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        JCheckBox lihatPassword = new JCheckBox("Lihat Password");
+        lihatPassword.setFont(new Font("Arial", Font.PLAIN, 12));
+        lihatPassword.setBackground(Color.WHITE);
+        lihatPassword.setForeground(Theme.TEXT);
+        lihatPassword.setFocusPainted(false);
+        lihatPassword.setAlignmentX(Component.LEFT_ALIGNMENT);
+
+        char echoChar = passwordField.getEchoChar();
+
+        lihatPassword.addActionListener(e -> {
+            if (lihatPassword.isSelected()) {
+                passwordField.setEchoChar((char) 0);
+            } else {
+                passwordField.setEchoChar(echoChar);
+            }
+        });
 
         JButton loginButton = new JButton("LOGIN");
         loginButton.setFont(new Font("Arial", Font.BOLD, 16));
@@ -185,7 +203,10 @@ public class Login extends JFrame {
         formPanel.add(Box.createVerticalStrut(8));
         formPanel.add(passwordField);
 
-        formPanel.add(Box.createVerticalStrut(30));
+        formPanel.add(Box.createVerticalStrut(5));
+        formPanel.add(lihatPassword);
+
+        formPanel.add(Box.createVerticalStrut(20));
         formPanel.add(loginButton);
 
         formPanel.add(Box.createVerticalStrut(24));
