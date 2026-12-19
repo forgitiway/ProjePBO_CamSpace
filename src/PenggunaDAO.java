@@ -7,7 +7,27 @@ import java.util.ArrayList;
 import java.util.List;
 import org.mindrot.jbcrypt.BCrypt;
 
-public class PenggunaDAO {
+public class PenggunaDAO implements KelolaData<Pengguna> {
+
+    @Override
+    public boolean tambah(Pengguna data) throws SQLException {
+        return insert(data.getNama(), data.getUsername(), data.getPassword(), data.getRole()) > 0;
+    }
+
+    @Override
+    public boolean ubah(Pengguna data) throws SQLException {
+        return update(data.getIdPengguna(), data.getNama(), data.getUsername(), data.getRole());
+    }
+
+    @Override
+    public boolean hapus(int id) throws SQLException {
+        return delete(id);
+    }
+
+    @Override
+    public List<Pengguna> tampilkanSemua() throws SQLException {
+        return findAll();
+    }
 
     public Pengguna login(String username, String plainPassword) throws SQLException {
         String sql = "SELECT id_user, nama, username, password, role FROM users WHERE username = ?";

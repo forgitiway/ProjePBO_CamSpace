@@ -13,6 +13,8 @@ public abstract class Pengguna {
 
     public abstract void tampilkanInformasi();
 
+    public abstract String getRole();
+
     public int getIdPengguna() {
         return idPengguna;
     }

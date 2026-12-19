@@ -25,8 +25,8 @@ public class PengembalianDAO {
         }
 
         String sqlHeader = "INSERT INTO pengembalian "
-                + "(id_peminjaman, tanggal_kembali, catatan) "
-                + "VALUES (?, ?, ?)";
+                + "(id_peminjaman, tanggal_kembali, catatan, status_pengembalian) "
+                + "VALUES (?, ?, ?, 'MENUNGGU')";
 
         String sqlDetail = "INSERT INTO detail_pengembalian "
                 + "(id_pengembalian, id_peralatan, jumlah, kondisi_kembali) "

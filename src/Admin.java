@@ -8,4 +8,9 @@ public class Admin extends Pengguna {
         System.out.println("Role: Admin");
         System.out.println("Nama: " + nama);
     }
+
+    @Override
+    public String getRole() {
+        return "ADMIN";
+    }
 }

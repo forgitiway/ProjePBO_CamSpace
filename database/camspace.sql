@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Host: 127.0.0.1
--- Waktu pembuatan: 15 Des 2026 pada 14.12
+-- Waktu pembuatan: 19 Des 2026 pada 14.33
 -- Versi server: 10.4.32-MariaDB
 -- Versi PHP: 8.2.12
 
@@ -157,8 +157,8 @@ INSERT INTO `peminjaman` (`id_peminjaman`, `id_user`, `tanggal_pinjam`, `tanggal
 (11, 3, '2026-12-05', '2026-12-10', 'DISETUJUI'),
 (12, 4, '2026-12-08', '2026-12-12', 'MENUNGGU'),
 (13, 2, '2026-12-06', '2026-12-09', 'DITOLAK'),
-(14, 5, '2026-12-15', '2026-12-17', 'MENUNGGU'),
-(15, 5, '2026-12-15', '2026-12-17', 'MENUNGGU');
+(14, 5, '2026-12-15', '2026-12-17', 'DITOLAK'),
+(15, 5, '2026-12-15', '2026-12-17', 'DISETUJUI');
 
 -- --------------------------------------------------------
 
@@ -170,24 +170,25 @@ CREATE TABLE `pengembalian` (
   `id_pengembalian` int(11) NOT NULL,
   `id_peminjaman` int(11) NOT NULL,
   `tanggal_kembali` date NOT NULL,
-  `catatan` text DEFAULT NULL
+  `catatan` text DEFAULT NULL,
+  `status_pengembalian` enum('MENUNGGU','DISETUJUI','DITOLAK') NOT NULL DEFAULT 'MENUNGGU'
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_general_ci;
 
 --
 -- Dumping data untuk tabel `pengembalian`
 --
 
-INSERT INTO `pengembalian` (`id_pengembalian`, `id_peminjaman`, `tanggal_kembali`, `catatan`) VALUES
-(1, 1, '2026-11-03', 'Barang dikembalikan dalam kondisi baik'),
-(2, 2, '2026-11-07', 'Kamera dikembalikan sesuai jadwal'),
-(3, 3, '2026-11-10', 'Seluruh perlengkapan lengkap'),
-(4, 4, '2026-11-14', 'Kamera telah diperiksa'),
-(5, 5, '2026-11-17', 'Peralatan dikembalikan dengan baik'),
-(6, 6, '2026-11-20', 'Gimbal dikembalikan dalam kondisi baik'),
-(7, 7, '2026-11-23', 'Kamera telah diperiksa dan lengkap'),
-(8, 8, '2026-11-26', 'Peralatan dikembalikan sesuai jadwal'),
-(9, 9, '2026-11-29', 'Stabilizer dikembalikan dengan baik'),
-(10, 10, '2026-12-01', 'Seluruh peralatan dikembalikan lengkap');
+INSERT INTO `pengembalian` (`id_pengembalian`, `id_peminjaman`, `tanggal_kembali`, `catatan`, `status_pengembalian`) VALUES
+(1, 1, '2026-11-03', 'Barang dikembalikan dalam kondisi baik', 'DISETUJUI'),
+(2, 2, '2026-11-07', 'Kamera dikembalikan sesuai jadwal', 'DISETUJUI'),
+(3, 3, '2026-11-10', 'Seluruh perlengkapan lengkap', 'DISETUJUI'),
+(4, 4, '2026-11-14', 'Kamera telah diperiksa', 'DISETUJUI'),
+(5, 5, '2026-11-17', 'Peralatan dikembalikan dengan baik', 'DISETUJUI'),
+(6, 6, '2026-11-20', 'Gimbal dikembalikan dalam kondisi baik', 'DISETUJUI'),
+(7, 7, '2026-11-23', 'Kamera telah diperiksa dan lengkap', 'DISETUJUI'),
+(8, 8, '2026-11-26', 'Peralatan dikembalikan sesuai jadwal', 'DISETUJUI'),
+(9, 9, '2026-11-29', 'Stabilizer dikembalikan dengan baik', 'DISETUJUI'),
+(10, 10, '2026-12-01', 'Seluruh peralatan dikembalikan lengkap', 'DISETUJUI');
 
 -- --------------------------------------------------------
 
@@ -211,7 +212,7 @@ CREATE TABLE `peralatan` (
 
 INSERT INTO `peralatan` (`id_peralatan`, `id_kategori`, `nama`, `jenis`, `stok`, `kondisi`, `deskripsi`) VALUES
 (1, 1, 'Canon EOS 90D', 'KAMERA', 3, 'BAIK', 'Kamera DSLR untuk fotografi profesional'),
-(2, 2, 'Sony A6400', 'KAMERA', 2, 'BAIK', 'Kamera mirrorless untuk fotografi dan videografi'),
+(2, 2, 'Sony A6400', 'KAMERA', 1, 'BAIK', 'Kamera mirrorless untuk fotografi dan videografi'),
 (3, 2, 'Canon EOS R50', 'KAMERA', 2, 'BAIK', 'Kamera mirrorless untuk content creator'),
 (4, 1, 'Nikon D7500', 'KAMERA', 3, 'BAIK', 'Kamera DSLR untuk kebutuhan fotografi'),
 (5, 3, 'Canon EF 50mm f1.8', 'LENSA', 4, 'BAIK', 'Lensa fix untuk fotografi portrait'),
@@ -224,7 +225,7 @@ INSERT INTO `peralatan` (`id_peralatan`, `id_kategori`, `nama`, `jenis`, `stok`,
 (12, 6, 'Zhiyun Crane M2', 'AKSESORIS', 2, 'BAIK', 'Stabilizer kamera untuk videografi'),
 (13, 7, 'Ring Light 18 Inch', 'AKSESORIS', 5, 'BAIK', 'Lampu ring untuk produksi konten'),
 (14, 7, 'LED Video Light', 'AKSESORIS', 4, 'BAIK', 'Lampu LED untuk kebutuhan videografi'),
-(15, 8, 'Microphone Wireless Boya', 'AKSESORIS', 3, 'BAIK', 'Mikrofon wireless untuk perekaman suara'),
+(15, 8, 'Microphone Wireless Boya', 'AKSESORIS', 5, 'BAIK', 'Mikrofon wireless untuk perekaman suara'),
 (16, 8, 'Condenser Microphone', 'AKSESORIS', 2, 'BAIK', 'Mikrofon condenser untuk produksi audio'),
 (17, 9, 'SanDisk Extreme 128GB', 'AKSESORIS', 8, 'BAIK', 'Kartu memori untuk penyimpanan foto dan video'),
 (18, 9, 'Samsung EVO Plus 256GB', 'AKSESORIS', 5, 'BAIK', 'Kartu memori kapasitas besar'),

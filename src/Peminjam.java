@@ -8,4 +8,9 @@ public class Peminjam extends Pengguna {
         System.out.println("Role: Peminjam");
         System.out.println("Nama: " + nama);
     }
+
+    @Override
+    public String getRole() {
+        return "PEMINJAM";
+    }
 }

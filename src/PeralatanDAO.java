@@ -6,7 +6,27 @@ import java.sql.Statement;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PeralatanDAO {
+public class PeralatanDAO implements KelolaData<Peralatan> {
+
+    @Override
+    public boolean tambah(Peralatan data) throws SQLException {
+        return insert(data) > 0;
+    }
+
+    @Override
+    public boolean ubah(Peralatan data) throws SQLException {
+        return update(data);
+    }
+
+    @Override
+    public boolean hapus(int id) throws SQLException {
+        return delete(id);
+    }
+
+    @Override
+    public List<Peralatan> tampilkanSemua() throws SQLException {
+        return findAll();
+    }
 
     public int insert(Peralatan peralatan) throws SQLException {
         String sql = "INSERT INTO peralatan (id_kategori, nama, jenis, stok, kondisi, deskripsi) "
@@ -148,12 +168,6 @@ public class PeralatanDAO {
             return new Tripod(id, idKategori, nama, deskripsi, stok, kondisi);
         }
 
-        final String jenisDb = jenis;
-        return new Peralatan(id, idKategori, nama, deskripsi, stok, kondisi) {
-            @Override
-            public String getJenis() {
-                return jenisDb;
-            }
-        };
+        return new Aksesori(id, idKategori, nama, deskripsi, stok, kondisi);
     }
 }

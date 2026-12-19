@@ -25,6 +25,18 @@ public class Peminjaman {
         return idPeminjam;
     }
 
+    public String getTanggalPengajuan() {
+        return tanggalPengajuan;
+    }
+
+    public String getTanggalPinjam() {
+        return tanggalPinjam;
+    }
+
+    public String getTanggalRencanaKembali() {
+        return tanggalRencanaKembali;
+    }
+
     public String getStatus() {
         return status;
     }

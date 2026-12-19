@@ -212,6 +212,7 @@ public class PeminjamanDAO {
         String tanggalRencanaKembali = rs.getString("tanggal_rencana_kembali");
         String status = rs.getString("status");
 
+        // Tabel peminjaman belum memiliki kolom tanggal_pengajuan terpisah, sementara gunakan tanggal_pinjam
         return new Peminjaman(
             idPeminjaman,
             idUser,
