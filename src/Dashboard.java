@@ -19,6 +19,8 @@ public class Dashboard extends JFrame {
     private final PeralatanDAO peralatanDAO = new PeralatanDAO();
     private final PeminjamanDAO peminjamanDAO = new PeminjamanDAO();
 
+    private final PengembalianDAO pengembalianDAO = new PengembalianDAO();
+
     private final CardLayout cardLayout = new CardLayout();
     private final JPanel contentPanel = new JPanel(cardLayout);
 
@@ -26,6 +28,11 @@ public class Dashboard extends JFrame {
     private JTable peralatanTable;
     private DefaultTableModel peminjamanModel;
     private JTable peminjamanTable;
+
+    private DefaultTableModel pengembalianModel;
+    private JTable pengembalianTable;
+
+    private JButton btnNavPengembalian;
 
     private JLabel statTotalAlat = new JLabel("0");
     private JLabel statTotalStok = new JLabel("0");
@@ -104,6 +111,7 @@ public class Dashboard extends JFrame {
 
         btnNavPeralatan = buatSidebarButton("Daftar Peralatan", true);
         btnNavPeminjaman = buatSidebarButton("Data Peminjaman", false);
+        btnNavPengembalian = buatSidebarButton("Data Pengembalian", false);
         JButton btnLogout = Theme.createButton("Logout", Theme.DANGER, Color.WHITE);
         btnLogout.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         btnLogout.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -130,6 +138,8 @@ public class Dashboard extends JFrame {
         sidebar.add(btnNavPeralatan);
         sidebar.add(Box.createVerticalStrut(10));
         sidebar.add(btnNavPeminjaman);
+        sidebar.add(Box.createVerticalStrut(10));
+        sidebar.add(btnNavPengembalian);
         sidebar.add(Box.createVerticalGlue());
         sidebar.add(btnLogout);
 
@@ -155,9 +165,16 @@ public class Dashboard extends JFrame {
     }
 
     private void setActiveNav(boolean isPeralatan) {
-        btnNavPeralatan.setBackground(isPeralatan ? Theme.BLUE : Theme.SIDEBAR_CARD);
-        btnNavPeminjaman.setBackground(isPeralatan ? Theme.SIDEBAR_CARD : Theme.BLUE);
-    }
+    btnNavPeralatan.setBackground(isPeralatan ? Theme.BLUE : Theme.SIDEBAR_CARD);
+    btnNavPeminjaman.setBackground(isPeralatan ? Theme.SIDEBAR_CARD : Theme.BLUE);
+    btnNavPengembalian.setBackground(Theme.SIDEBAR_CARD);
+}
+
+private void setActiveNavPengembalian() {
+    btnNavPeralatan.setBackground(Theme.SIDEBAR_CARD);
+    btnNavPeminjaman.setBackground(Theme.SIDEBAR_CARD);
+    btnNavPengembalian.setBackground(Theme.BLUE);
+}
 
     private JPanel buatStatBar() {
         JPanel row = new JPanel(new GridLayout(1, 3, 14, 0));
@@ -535,74 +552,58 @@ public class Dashboard extends JFrame {
     }
 
     private void loadPeralatan(String keyword, String jenisFilter) {
-        new SwingWorker<List<Peralatan>, Void>() {
-            @Override
-            protected List<Peralatan> doInBackground() throws Exception {
-                return keyword.isEmpty()
-                        ? peralatanDAO.tampilkanSemua()
-                        : peralatanDAO.searchByNama(keyword);
-            }
-
-            @Override
-            protected void done() {
-                try {
-                    List<Peralatan> items = get();
-                    peralatanModel.setRowCount(0);
-                    int totalJenis = 0;
-                    int totalStok = 0;
-                    for (Peralatan p : items) {
-                        if ("Semua".equalsIgnoreCase(jenisFilter)
-                                || p.getJenis().equalsIgnoreCase(jenisFilter)) {
-                            peralatanModel.addRow(new Object[]{
-                                p.getId(), p.getNama(), p.getJenis(),
-                                p.getStok(), p.getKondisi(), p.getDeskripsi()
-                            });
-                            totalJenis++;
-                            totalStok += p.getStok();
-                        }
-                    }
-                    statTotalAlat.setText(String.valueOf(totalJenis));
-                    statTotalStok.setText(String.valueOf(totalStok));
-                    if (peralatanModel.getRowCount() > 0) {
-                        peralatanTable.setRowSelectionInterval(0, 0);
-                        updatePreviewPanel();
-                    }
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(Dashboard.this,
-                            "Gagal memuat peralatan: " + ex.getMessage(),
-                            "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+        try {
+            peralatanModel.setRowCount(0);
+            List<Peralatan> items = keyword.isEmpty()
+                    ? peralatanDAO.findAll()
+                    : peralatanDAO.searchByNama(keyword);
+            System.out.println("=== CEK STOK PERALATAN ===");
+        for (Peralatan p : items) {
+            System.out.println(
+                "ID: " + p.getId()
+                + " | Nama: " + p.getNama()
+                + " | Jenis: " + p.getJenis()
+                + " | Stok: " + p.getStok()
+            );
+        }
+            int totalJenis = 0;
+            int totalStok = 0;
+            for (Peralatan p : items) {
+                if ("Semua".equalsIgnoreCase(jenisFilter) || p.getJenis().equalsIgnoreCase(jenisFilter)) {
+                    peralatanModel.addRow(new Object[]{
+                        p.getId(), p.getNama(), p.getJenis(), p.getStok(), p.getKondisi(), p.getDeskripsi()
+                    });
+                    totalJenis++;
+                    totalStok += p.getStok();
                 }
             }
-        }.execute();
+            statTotalAlat.setText(String.valueOf(totalJenis));
+            statTotalStok.setText(String.valueOf(totalStok));
+            if (peralatanModel.getRowCount() > 0) {
+                peralatanTable.setRowSelectionInterval(0, 0);
+                updatePreviewPanel();
+            }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat peralatan: " + ex.getMessage(),
+                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void loadPeminjaman() {
-        new SwingWorker<List<Peminjaman>, Void>() {
-            @Override
-            protected List<Peminjaman> doInBackground() throws Exception {
-                return (currentUser instanceof Admin)
-                        ? peminjamanDAO.findAll()
-                        : peminjamanDAO.findByUser(currentUser.getIdPengguna());
+        try {
+            peminjamanModel.setRowCount(0);
+            List<Peminjaman> list = (currentUser instanceof Admin)
+                    ? peminjamanDAO.findAll()
+                    : peminjamanDAO.findByUser(currentUser.getIdPengguna());
+            for (Peminjaman pm : list) {
+                peminjamanModel.addRow(new Object[]{
+                    pm.getIdPeminjaman(), pm.getIdPeminjam(), pm.getStatus()
+                });
             }
-
-            @Override
-            protected void done() {
-                try {
-                    List<Peminjaman> list = get();
-                    peminjamanModel.setRowCount(0);
-                    for (Peminjaman pm : list) {
-                        peminjamanModel.addRow(new Object[]{
-                            pm.getIdPeminjaman(), pm.getIdPeminjam(), pm.getStatus()
-                        });
-                    }
-                    statTotalPinjam.setText(String.valueOf(list.size()));
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(Dashboard.this,
-                            "Gagal memuat peminjaman: " + ex.getMessage(),
-                            "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-                }
-            }
-        }.execute();
+            statTotalPinjam.setText(String.valueOf(list.size()));
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal memuat peminjaman: " + ex.getMessage(), "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+        }
     }
 
     private void prosesUpdateStok() {
@@ -1046,41 +1047,22 @@ listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
                 JOptionPane.showMessageDialog (dialog,"Tanggal kembali tidak boleh sebelum tanggal pinjam.");
                 return;
             }
-            Map<Integer, Integer> snapshotKeranjang = new LinkedHashMap<>(keranjang);
-            btnKirim.setEnabled(false);
-            new SwingWorker<Integer, Void>() {
-                @Override
-                protected Integer doInBackground() throws Exception {
-                    return peminjamanDAO.ajukanPeminjaman(
-                            currentUser.getIdPengguna(),
-                            pinjam.toString(),
-                            kembali.toString(),
-                            snapshotKeranjang
-                    );
-                }
+            peminjamanDAO.ajukanPeminjaman(
+                    currentUser.getIdPengguna(),
+                    pinjam.toString(),
+                    kembali.toString(),
+                    new LinkedHashMap<>(keranjang)
+            );
 
-                @Override
-                protected void done() {
-                    btnKirim.setEnabled(true);
-                    try {
-                        get();
-                        keranjang.clear();
-                        keranjangNama.clear();
-                        updateTombolKeranjang();
-                        loadPeminjaman();
-                        dialog.dispose();
-                        JOptionPane.showMessageDialog(Dashboard.this,
-                                "Pengajuan peminjaman berhasil dikirim (Status: MENUNGGU).");
-                    } catch (Exception ex) {
-                        JOptionPane.showMessageDialog(
-                                dialog,
-                                "Gagal mengajukan peminjaman: " + ex.getMessage(),
-                                "Kesalahan Database",
-                                JOptionPane.ERROR_MESSAGE
-                        );
-                    }
-                }
-            }.execute();
+            keranjang.clear();
+            keranjangNama.clear();
+
+            updateTombolKeranjang();
+            loadPeminjaman();
+
+            dialog.dispose();
+
+            JOptionPane.showMessageDialog (this,"Pengajuan peminjaman berhasil dikirim (Status: MENUNGGU).");
 
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
@@ -1138,33 +1120,22 @@ listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
             return;
         }
         int idPeminjaman = (int) peminjamanModel.getValueAt(row, 0);
-        new SwingWorker<Boolean, Void>() {
-            @Override
-            protected Boolean doInBackground() throws Exception {
-                return setujui
-                        ? peminjamanDAO.setujuiPeminjaman(idPeminjaman)
-                        : peminjamanDAO.tolakPeminjaman(idPeminjaman);
+        try {
+            boolean ok = setujui
+                    ? peminjamanDAO.setujuiPeminjaman(idPeminjaman)
+                    : peminjamanDAO.tolakPeminjaman(idPeminjaman);
+            if (ok) {
+                loadPeminjaman();
+                loadPeralatan("", "Semua");
+                JOptionPane.showMessageDialog(this,
+                        setujui ? "Peminjaman disetujui dan stok diperbarui." : "Peminjaman ditolak.");
+            } else {
+                JOptionPane.showMessageDialog(this,
+                        "Tidak dapat memproses peminjaman (pastikan status masih MENUNGGU dan stok mencukupi).");
             }
-
-            @Override
-            protected void done() {
-                try {
-                    boolean ok = get();
-                    if (ok) {
-                        loadPeminjaman();
-                        loadPeralatan("", "Semua");
-                        JOptionPane.showMessageDialog(Dashboard.this,
-                                setujui ? "Peminjaman disetujui dan stok diperbarui." : "Peminjaman ditolak.");
-                    } else {
-                        JOptionPane.showMessageDialog(Dashboard.this,
-                                "Tidak dapat memproses peminjaman (pastikan status masih MENUNGGU dan stok mencukupi).");
-                    }
-                } catch (Exception ex) {
-                    JOptionPane.showMessageDialog(Dashboard.this,
-                            "Gagal memproses: " + ex.getMessage(),
-                            "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
-                }
-            }
-        }.execute();
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(this, "Gagal memproses: " + ex.getMessage(),
+                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+        }
     }
 }

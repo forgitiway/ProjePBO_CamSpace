@@ -25,8 +25,8 @@ public class PengembalianDAO {
         }
 
         String sqlHeader = "INSERT INTO pengembalian "
-                + "(id_peminjaman, tanggal_kembali, catatan, status_pengembalian) "
-                + "VALUES (?, ?, ?, 'MENUNGGU')";
+                + "(id_peminjaman, tanggal_kembali, catatan) "
+                + "VALUES (?, ?, ?)";
 
         String sqlDetail = "INSERT INTO detail_pengembalian "
                 + "(id_pengembalian, id_peralatan, jumlah, kondisi_kembali) "
@@ -106,6 +106,30 @@ public class PengembalianDAO {
 
         return list;
     }
+
+    public List<Pengembalian> findByUser(int idUser) throws SQLException {
+    String sql = "SELECT pg.* FROM pengembalian pg "
+               + "JOIN peminjaman pm "
+               + "ON pg.id_peminjaman = pm.id_peminjaman "
+               + "WHERE pm.id_user = ? "
+               + "ORDER BY pg.id_pengembalian DESC";
+
+    List<Pengembalian> list = new ArrayList<>();
+
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, idUser);
+
+        try (ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                list.add(mapRow(rs));
+            }
+        }
+    }
+
+    return list;
+}
 
     // Mengambil pengembalian berdasarkan ID peminjaman
     public Pengembalian findByPeminjaman(int idPeminjaman) throws SQLException {
