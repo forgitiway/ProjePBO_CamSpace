@@ -162,6 +162,31 @@ public int ajukanPengembalian(
     }
 }
 
+public Map<Integer, Integer> ambilDetailPeminjaman(int idPeminjaman) throws SQLException {
+    String sql = "SELECT id_peralatan, jumlah "
+               + "FROM detail_peminjaman WHERE id_peminjaman = ?";
+
+    Map<Integer, Integer> detail = new java.util.LinkedHashMap<>();
+
+    try (Connection conn = DatabaseConnection.getConnection();
+         PreparedStatement stmt = conn.prepareStatement(sql)) {
+
+        stmt.setInt(1, idPeminjaman);
+
+        try (ResultSet rs = stmt.executeQuery()) {
+            while (rs.next()) {
+                detail.put(
+                    rs.getInt("id_peralatan"),
+                    rs.getInt("jumlah")
+                );
+            }
+        }
+    }
+
+    return detail;
+}
+
+
 
 
     // Mengambil seluruh data pengembalian
