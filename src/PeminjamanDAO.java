@@ -105,7 +105,7 @@ public class PeminjamanDAO {
     }
 
     public List<Peminjaman> findByStatus(String status) throws SQLException {
-        String sql = "SELECT id_peminjaman, id_user, tanggal_pinjam, tanggal_rencana_kembali, status "
+        String sql = "SELECT id_peminjaman, id_user, nama, tanggal_pinjam, tanggal_rencana_kembali, status "
                    + "FROM peminjaman WHERE status = ? ORDER BY id_peminjaman DESC";
         List<Peminjaman> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
