@@ -663,8 +663,7 @@ private void setActiveNavPengembalian() {
             }
         }
     }
-
-        
+     
     private void tambahKeKeranjang() {
         int[] rows = peralatanTable.getSelectedRows();
 
