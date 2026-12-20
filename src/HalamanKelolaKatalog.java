@@ -10,7 +10,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
-public class HalamanKelolaKatalog extends JDialog {
+public class HalamanKelolaKatalog extends JPanel {
     private final PeralatanDAO peralatanDAO = new PeralatanDAO();
     private final KategoriDAO kategoriDAO = new KategoriDAO();
     private final DefaultTableModel alatModel = model(
@@ -29,15 +29,12 @@ public class HalamanKelolaKatalog extends JDialog {
     private final JTable kategoriTable = new JTable(kategoriModel);
 
     public HalamanKelolaKatalog(JFrame owner) {
-        super(owner, "CamSpace | Kelola Katalog", true);
-
-        setSize(1050, 650);
-        setMinimumSize(new Dimension(850, 550));
-        setLocationRelativeTo(owner);
+        setLayout(new BorderLayout());
+        setBackground(Theme.BACKGROUND);
 
         JPanel root = new JPanel(new BorderLayout(0, 14));
         root.setBackground(Theme.BACKGROUND);
-        root.setBorder(new EmptyBorder(22, 24, 22, 24));
+        root.setBorder(new EmptyBorder(24, 28, 24, 28));
 
         JLabel title = new JLabel("Kelola Katalog CamSpace");
         title.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 24));
@@ -61,7 +58,7 @@ public class HalamanKelolaKatalog extends JDialog {
 
         root.add(tabs, BorderLayout.CENTER);
 
-        add(root);
+        add(root, BorderLayout.CENTER);
         loadAlat();
         loadKategori();
     }
@@ -159,7 +156,7 @@ public class HalamanKelolaKatalog extends JDialog {
         return p;
     }
 
-    private void loadAlat() {
+    public void loadAlat() {
         try {
             alatModel.setRowCount(0);
             java.util.Map<Integer, String> kategoriMap = new java.util.HashMap<>();
@@ -175,7 +172,7 @@ public class HalamanKelolaKatalog extends JDialog {
         }
     }
 
-    private void loadKategori() {
+    public void loadKategori() {
         try {
             kategoriModel.setRowCount(0);
             for (KategoriDAO.Kategori k : kategoriDAO.findAll()) {

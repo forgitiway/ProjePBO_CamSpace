@@ -60,18 +60,35 @@ public final class Theme {
         btn.setCursor(new Cursor(Cursor.HAND_CURSOR));
         btn.setBorder(new EmptyBorder(9, 18, 9, 18));
 
-        Color hoverBg = bg.darker();
+        btn.putClientProperty("baseBg", bg);
         btn.addMouseListener(new MouseAdapter() {
             @Override
             public void mouseEntered(MouseEvent e) {
-                btn.setBackground(hoverBg);
+                Color base = (Color) btn.getClientProperty("baseBg");
+                if (base != null) {
+                    btn.setBackground(base.darker());
+                    btn.repaint();
+                }
             }
             @Override
             public void mouseExited(MouseEvent e) {
-                btn.setBackground(bg);
+                Color base = (Color) btn.getClientProperty("baseBg");
+                if (base != null) {
+                    btn.setBackground(base);
+                    btn.repaint();
+                }
             }
         });
         return btn;
+    }
+
+    public static void setButtonBaseColor(JButton btn, Color color) {
+        if (btn == null) {
+            return;
+        }
+        btn.putClientProperty("baseBg", color);
+        btn.setBackground(color);
+        btn.repaint();
     }
 
     public static JPanel createRoundedCard(int radius) {

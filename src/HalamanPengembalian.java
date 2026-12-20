@@ -8,7 +8,7 @@ import javax.swing.*;
 import javax.swing.border.EmptyBorder;
 import javax.swing.table.DefaultTableModel;
 
-public class HalamanPengembalian extends JDialog {
+public class HalamanPengembalian extends JPanel {
     private final Pengguna user;
     private final PengembalianDAO dao = new PengembalianDAO();
 
@@ -24,16 +24,13 @@ public class HalamanPengembalian extends JDialog {
     private final JTable table = new JTable(model);
 
     public HalamanPengembalian(JFrame owner, Pengguna user) {
-        super(owner, "CamSpace | Pengembalian", true);
         this.user = user;
-
-        setSize(980, 590);
-        setMinimumSize(new Dimension(800, 480));
-        setLocationRelativeTo(owner);
+        setLayout(new BorderLayout());
+        setBackground(Theme.BACKGROUND);
 
         JPanel root = new JPanel(new BorderLayout(0, 14));
         root.setBackground(Theme.BACKGROUND);
-        root.setBorder(new EmptyBorder(22, 24, 22, 24));
+        root.setBorder(new EmptyBorder(24, 28, 24, 28));
 
         JLabel title = new JLabel(user instanceof Admin ? "Kelola Pengembalian" : "Pengajuan Pengembalian Saya");
         title.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 24));
@@ -81,11 +78,11 @@ public class HalamanPengembalian extends JDialog {
         }
 
         root.add(actions, BorderLayout.SOUTH);
-        add(root);
+        add(root, BorderLayout.CENTER);
         load();
     }
 
-    private void load() {
+    public void load() {
         model.setRowCount(0);
         String sql =
             "SELECT pg.id_pengembalian, pg.id_peminjaman, u.nama, " +

@@ -29,7 +29,10 @@ public class Dashboard extends JFrame {
     private JTable peminjamanTable;
 
 
+    private JButton btnNavKelolaKatalog;
     private JButton btnNavPengembalian;
+    private HalamanKelolaKatalog panelKelolaKatalog;
+    private HalamanPengembalian panelPengembalian;
 
     private JLabel statTotalAlat = new JLabel("0");
     private JLabel statTotalStok = new JLabel("0");
@@ -108,18 +111,18 @@ public class Dashboard extends JFrame {
 
         btnNavPeralatan = buatSidebarButton("Daftar Peralatan", true);
         btnNavPeminjaman = buatSidebarButton("Data Peminjaman", false);
-        btnNavPengembalian = buatSidebarButton("Data Pengembalian", false);
+        btnNavPengembalian = buatSidebarButton(isAdmin ? "Data Pengembalian" : "Pengembalian", false);
         JButton btnLogout = Theme.createButton("Logout", Theme.DANGER, Color.WHITE);
         btnLogout.setMaximumSize(new Dimension(Integer.MAX_VALUE, 42));
         btnLogout.setAlignmentX(Component.LEFT_ALIGNMENT);
 
         btnNavPeralatan.addActionListener(e -> {
-            setActiveNav(true);
+            setActiveNav("PERALATAN");
             loadPeralatan("", "Semua");
             cardLayout.show(contentPanel, "PERALATAN");
         });
         btnNavPeminjaman.addActionListener(e -> {
-            setActiveNav(false);
+            setActiveNav("PEMINJAMAN");
             loadPeminjaman();
             cardLayout.show(contentPanel, "PEMINJAMAN");
         });
@@ -137,23 +140,22 @@ public class Dashboard extends JFrame {
         sidebar.add(btnNavPeminjaman);
 
         if (isAdmin) {
-            JButton btnKelolaKatalog = buatSidebarButton("Kelola Katalog", false);
-            btnKelolaKatalog.addActionListener(e -> {
-                new HalamanKelolaKatalog(this).setVisible(true);
-                loadPeralatan("", "Semua");
+            btnNavKelolaKatalog = buatSidebarButton("Kelola Katalog", false);
+            btnNavKelolaKatalog.addActionListener(e -> {
+                setActiveNav("KELOLA_KATALOG");
+                panelKelolaKatalog.loadAlat();
+                panelKelolaKatalog.loadKategori();
+                cardLayout.show(contentPanel, "KELOLA_KATALOG");
             });
             sidebar.add(Box.createVerticalStrut(10));
-            sidebar.add(btnKelolaKatalog);
+            sidebar.add(btnNavKelolaKatalog);
         }
 
-        JButton btnPengembalian = buatSidebarButton(isAdmin ? "Data Pengembalian" : "Pengembalian", false);
-        btnPengembalian.addActionListener(e -> {
-            new HalamanPengembalian(this, currentUser).setVisible(true);
-            loadPeralatan("", "Semua");
-            loadPeminjaman();
+        btnNavPengembalian.addActionListener(e -> {
+            setActiveNav("PENGEMBALIAN");
+            panelPengembalian.load();
+            cardLayout.show(contentPanel, "PENGEMBALIAN");
         });
-        sidebar.add(Box.createVerticalStrut(10));
-        sidebar.add(btnPengembalian);
         sidebar.add(Box.createVerticalStrut(10));
         sidebar.add(btnNavPengembalian);
         sidebar.add(Box.createVerticalGlue());
@@ -163,6 +165,12 @@ public class Dashboard extends JFrame {
         contentPanel.setBackground(Theme.BACKGROUND);
         contentPanel.add(buatPanelPeralatan(isAdmin), "PERALATAN");
         contentPanel.add(buatPanelPeminjaman(isAdmin), "PEMINJAMAN");
+        if (isAdmin) {
+            panelKelolaKatalog = new HalamanKelolaKatalog(this);
+            contentPanel.add(panelKelolaKatalog, "KELOLA_KATALOG");
+        }
+        panelPengembalian = new HalamanPengembalian(this, currentUser);
+        contentPanel.add(panelPengembalian, "PENGEMBALIAN");
 
         root.add(sidebar, BorderLayout.WEST);
         root.add(contentPanel, BorderLayout.CENTER);
@@ -180,17 +188,16 @@ public class Dashboard extends JFrame {
         return btn;
     }
 
-    private void setActiveNav(boolean isPeralatan) {
-    btnNavPeralatan.setBackground(isPeralatan ? Theme.BLUE : Theme.SIDEBAR_CARD);
-    btnNavPeminjaman.setBackground(isPeralatan ? Theme.SIDEBAR_CARD : Theme.BLUE);
-    btnNavPengembalian.setBackground(Theme.SIDEBAR_CARD);
-}
-
-private void setActiveNavPengembalian() {
-    btnNavPeralatan.setBackground(Theme.SIDEBAR_CARD);
-    btnNavPeminjaman.setBackground(Theme.SIDEBAR_CARD);
-    btnNavPengembalian.setBackground(Theme.BLUE);
-}
+    private void setActiveNav(String page) {
+        Theme.setButtonBaseColor(btnNavPeralatan,
+                "PERALATAN".equals(page) ? Theme.BLUE : Theme.SIDEBAR_CARD);
+        Theme.setButtonBaseColor(btnNavPeminjaman,
+                "PEMINJAMAN".equals(page) ? Theme.BLUE : Theme.SIDEBAR_CARD);
+        Theme.setButtonBaseColor(btnNavKelolaKatalog,
+                "KELOLA_KATALOG".equals(page) ? Theme.BLUE : Theme.SIDEBAR_CARD);
+        Theme.setButtonBaseColor(btnNavPengembalian,
+                "PENGEMBALIAN".equals(page) ? Theme.BLUE : Theme.SIDEBAR_CARD);
+    }
 
     private JPanel buatStatBar() {
         JPanel row = new JPanel(new GridLayout(1, 3, 14, 0));
