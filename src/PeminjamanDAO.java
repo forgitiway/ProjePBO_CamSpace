@@ -60,8 +60,8 @@ public class PeminjamanDAO {
     }
 
     public Peminjaman findById(int idPeminjaman) throws SQLException {
-        String sql = "SELECT id_peminjaman, id_user, tanggal_pinjam, tanggal_rencana_kembali, status "
-                   + "FROM peminjaman WHERE id_peminjaman = ?";
+        String sql = "SELECT p.id_peminjaman, p.id_user, p.tanggal_pinjam, p.tanggal_rencana_kembali, p.status, u.nama "
+                   + "FROM peminjaman p JOIN users u ON p.id_user = u.id_user WHERE p.id_peminjaman = ?";
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
             stmt.setInt(1, idPeminjaman);
@@ -75,8 +75,8 @@ public class PeminjamanDAO {
     }
 
     public List<Peminjaman> findAll() throws SQLException {
-        String sql = "SELECT id_peminjaman, id_user, tanggal_pinjam, tanggal_rencana_kembali, status "
-                   + "FROM peminjaman ORDER BY id_peminjaman DESC";
+        String sql = "SELECT p.id_peminjaman, p.id_user, p.tanggal_pinjam, p.tanggal_rencana_kembali, p.status, u.nama "
+                   + "FROM peminjaman p JOIN users u ON p.id_user = u.id_user ORDER BY p.id_peminjaman DESC";
         List<Peminjaman> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql);
@@ -89,8 +89,8 @@ public class PeminjamanDAO {
     }
 
     public List<Peminjaman> findByUser(int idUser) throws SQLException {
-        String sql = "SELECT id_peminjaman, id_user, tanggal_pinjam, tanggal_rencana_kembali, status "
-                   + "FROM peminjaman WHERE id_user = ? ORDER BY id_peminjaman DESC";
+        String sql = "SELECT p.id_peminjaman, p.id_user, p.tanggal_pinjam, p.tanggal_rencana_kembali, p.status, u.nama "
+                   + "FROM peminjaman p JOIN users u ON p.id_user = u.id_user WHERE p.id_user = ? ORDER BY p.id_peminjaman DESC";
         List<Peminjaman> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -105,8 +105,8 @@ public class PeminjamanDAO {
     }
 
     public List<Peminjaman> findByStatus(String status) throws SQLException {
-        String sql = "SELECT id_peminjaman, id_user, nama, tanggal_pinjam, tanggal_rencana_kembali, status "
-                   + "FROM peminjaman WHERE status = ? ORDER BY id_peminjaman DESC";
+        String sql = "SELECT p.id_peminjaman, p.id_user, p.tanggal_pinjam, p.tanggal_rencana_kembali, p.status, u.nama "
+                   + "FROM peminjaman p JOIN users u ON p.id_user = u.id_user WHERE p.status = ? ORDER BY p.id_peminjaman DESC";
         List<Peminjaman> list = new ArrayList<>();
         try (Connection conn = DatabaseConnection.getConnection();
              PreparedStatement stmt = conn.prepareStatement(sql)) {
@@ -211,6 +211,7 @@ public class PeminjamanDAO {
         String tanggalPinjam = rs.getString("tanggal_pinjam");
         String tanggalRencanaKembali = rs.getString("tanggal_rencana_kembali");
         String status = rs.getString("status");
+        String namaPeminjam = rs.getString("nama");
 
         // Tabel peminjaman belum memiliki kolom tanggal_pengajuan terpisah, sementara gunakan tanggal_pinjam
         return new Peminjaman(
@@ -219,7 +220,8 @@ public class PeminjamanDAO {
             tanggalPinjam,
             tanggalPinjam,
             tanggalRencanaKembali,
-            status
+            status,
+            namaPeminjam
         );
     }
 }

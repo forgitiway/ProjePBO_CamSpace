@@ -64,7 +64,7 @@ public class KategoriDAO {
                 if (r.next()) { return r.getInt(1);}
             }
         }
-        return -1;
+        return -1; 
     }
 
     public boolean update(int id, String nama, String deskripsi) throws SQLException {

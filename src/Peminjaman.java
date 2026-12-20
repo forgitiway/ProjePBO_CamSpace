@@ -6,8 +6,9 @@ public class Peminjaman {
     private String tanggalPinjam;
     private String tanggalRencanaKembali;
     private String status;
+    private String namaPeminjam;
 
-    public Peminjaman(int idPeminjaman, int idPeminjam, String tanggalPengajuan, String tanggalPinjam, String tanggalRencanaKembali, String status) {
+    public Peminjaman(int idPeminjaman, int idPeminjam, String tanggalPengajuan, String tanggalPinjam, String tanggalRencanaKembali, String status, String namaPeminjam) {
 
         this.idPeminjaman = idPeminjaman;
         this.idPeminjam = idPeminjam;
@@ -15,11 +16,16 @@ public class Peminjaman {
         this.tanggalPinjam = tanggalPinjam;
         this.tanggalRencanaKembali = tanggalRencanaKembali;
         this.status = status;
+        this.namaPeminjam = namaPeminjam;
     }
 
     public int getIdPeminjaman() {
         return idPeminjaman;
     }
+     public String getNamaPeminjam() {
+        return namaPeminjam;
+    }
+
 
     public int getIdPeminjam() {
         return idPeminjam;

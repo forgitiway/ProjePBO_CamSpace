@@ -162,13 +162,12 @@ public class HalamanKelolaKatalog extends JDialog {
     private void loadAlat() {
         try {
             alatModel.setRowCount(0);
+            java.util.Map<Integer, String> kategoriMap = new java.util.HashMap<>();
+            for (KategoriDAO.Kategori k : kategoriDAO.findAll()) {
+                kategoriMap.put(k.getId(), k.getNama());
+            }
             for (Peralatan a : peralatanDAO.findAll()) {
-                String kategori = "-";
-                for (KategoriDAO.Kategori k : kategoriDAO.findAll()) {
-                    if (k.getId() == a.getIdKategori()) {
-                        kategori = k.getNama();
-                    }
-                }
+                String kategori = kategoriMap.getOrDefault(a.getIdKategori(), "-");
                 alatModel.addRow(new Object[]{a.getId(), kategori, a.getNama(), a.getJenis(), a.getStok(), a.getKondisi(), a.getDeskripsi()});
             }
         } catch (Exception ex) {
