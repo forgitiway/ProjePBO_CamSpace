@@ -171,16 +171,16 @@ public class Dashboard extends JFrame {
     }
 
     private void setActiveNav(boolean isPeralatan) {
-    btnNavPeralatan.setBackground(isPeralatan ? Theme.BLUE : Theme.SIDEBAR_CARD);
-    btnNavPeminjaman.setBackground(isPeralatan ? Theme.SIDEBAR_CARD : Theme.BLUE);
-    btnNavPengembalian.setBackground(Theme.SIDEBAR_CARD);
-}
+        btnNavPeralatan.setBackground(isPeralatan ? Theme.BLUE : Theme.SIDEBAR_CARD);
+        btnNavPeminjaman.setBackground(isPeralatan ? Theme.SIDEBAR_CARD : Theme.BLUE);
+        btnNavPengembalian.setBackground(Theme.SIDEBAR_CARD);
+    }
 
-private void setActiveNavPengembalian() {
-    btnNavPeralatan.setBackground(Theme.SIDEBAR_CARD);
-    btnNavPeminjaman.setBackground(Theme.SIDEBAR_CARD);
-    btnNavPengembalian.setBackground(Theme.BLUE);
-}
+    private void setActiveNavPengembalian() {
+        btnNavPeralatan.setBackground(Theme.SIDEBAR_CARD);
+        btnNavPeminjaman.setBackground(Theme.SIDEBAR_CARD);
+        btnNavPengembalian.setBackground(Theme.BLUE);
+    }
 
     private JPanel buatStatBar() {
         JPanel row = new JPanel(new GridLayout(1, 3, 14, 0));
@@ -557,97 +557,73 @@ private void setActiveNavPengembalian() {
         return panel;
     }
 
+    private JPanel buatPanelPengembalian(boolean isAdmin) {
 
-private JPanel buatPanelPengembalian(boolean isAdmin) {
+        JPanel panel = new JPanel(new BorderLayout(15, 15));
+        panel.setBackground(Theme.BACKGROUND);
+        panel.setBorder(new EmptyBorder(25, 25, 25, 25));
 
-    JPanel panel = new JPanel(new BorderLayout(15, 15));
-    panel.setBackground(Theme.BACKGROUND);
-    panel.setBorder(new EmptyBorder(25, 25, 25, 25));
+        // HEADER
+        JLabel title = new JLabel("Data Pengembalian");
+        title.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 22));
+        title.setForeground(Theme.NAVY);
 
-    // HEADER
-    JLabel title = new JLabel("Data Pengembalian");
-    title.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 22));
-    title.setForeground(Theme.NAVY);
-
-    JLabel subtitle = new JLabel(
-            isAdmin
-                    ? "Kelola pengajuan pengembalian peralatan."
-                    : "Riwayat pengembalian peralatan kamu."
-    );
-    subtitle.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 12));
-    subtitle.setForeground(Theme.MUTED);
-
-    JPanel header = new JPanel();
-    header.setOpaque(false);
-    header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
-    header.add(title);
-    header.add(Box.createVerticalStrut(5));
-    header.add(subtitle);
-
-    // TABEL PENGEMBALIAN
-    String[] kolom = {
-        "ID Pengembalian",
-        "ID Peminjaman",
-        "Tanggal Kembali",
-        "Catatan",
-        "Status"
-    };
-
-    pengembalianModel = new DefaultTableModel(kolom, 0) {
-        @Override
-        public boolean isCellEditable(int row, int column) {
-            return false;
-        }
-    };
-
-    pengembalianTable = new JTable(pengembalianModel);
-    pengembalianTable.setRowHeight(35);
-    pengembalianTable.setFont(
-            new Font(Theme.FONT_FAMILY, Font.PLAIN, 12)
-    );
-
-    pengembalianTable.getTableHeader().setFont(
-            new Font(Theme.FONT_FAMILY, Font.BOLD, 12)
-    );
-
-    pengembalianTable.setSelectionMode(
-            ListSelectionModel.SINGLE_SELECTION
-    );
-
-    JScrollPane scroll = new JScrollPane(pengembalianTable);
-    scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
-
-    JPanel content = new JPanel(new BorderLayout());
-    content.setBackground(Color.WHITE);
-    content.setBorder(new EmptyBorder(15, 15, 15, 15));
-    content.add(scroll, BorderLayout.CENTER);
-
-    
-    JPanel topPanel = new JPanel(new BorderLayout());
-    topPanel.setOpaque(false);
-
-    topPanel.add(header, BorderLayout.CENTER);
-
-    // Tombol hanya ditampilkan untuk peminjam
-    if (!isAdmin) {
-        JButton btnAjukan = Theme.createButton(
-                " + Ajukan Pengembalian ",
-                Theme.BLUE,
-                Color.WHITE
+        JLabel subtitle = new JLabel( isAdmin
+                        ? "Kelola pengajuan pengembalian peralatan."
+                        : "Riwayat pengembalian peralatan kamu."
         );
+        subtitle.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 12));
+        subtitle.setForeground(Theme.MUTED);
 
-        btnAjukan.addActionListener(e -> prosesAjukanPengembalian());
+        JPanel header = new JPanel();
+        header.setOpaque(false);
+        header.setLayout(new BoxLayout(header, BoxLayout.Y_AXIS));
+        header.add(title);
+        header.add(Box.createVerticalStrut(5));
+        header.add(subtitle);
 
-        topPanel.add(btnAjukan, BorderLayout.EAST);
+        // TABEL PENGEMBALIAN
+        String[] kolom = { "ID Pengembalian", "ID Peminjaman", "Tanggal Kembali", "Catatan","Status"};
+        pengembalianModel = new DefaultTableModel(kolom, 0) {
+            @Override
+            public boolean isCellEditable(int row, int column) {
+                return false;
+            }
+        };
+
+        pengembalianTable = new JTable(pengembalianModel);
+        pengembalianTable.setRowHeight(35);
+        pengembalianTable.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 12));
+        pengembalianTable.getTableHeader().setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 12));
+        pengembalianTable.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
+
+        JScrollPane scroll = new JScrollPane(pengembalianTable);
+        scroll.setBorder(BorderFactory.createLineBorder(Theme.BORDER));
+
+        JPanel content = new JPanel(new BorderLayout());
+        content.setBackground(Color.WHITE);
+        content.setBorder(new EmptyBorder(15, 15, 15, 15));
+        content.add(scroll, BorderLayout.CENTER);
+
+        JPanel topPanel = new JPanel(new BorderLayout());
+        topPanel.setOpaque(false);
+
+        topPanel.add(header, BorderLayout.CENTER);
+
+        // Tombol hanya ditampilkan untuk peminjam
+        if (!isAdmin) {
+            JButton btnAjukan = Theme.createButton(
+                    " + Ajukan Pengembalian ",
+                    Theme.BLUE,
+                    Color.WHITE
+            );
+            btnAjukan.addActionListener(e -> prosesAjukanPengembalian());
+            topPanel.add(btnAjukan, BorderLayout.EAST);
+        }
+        panel.add(topPanel, BorderLayout.NORTH);
+        panel.add(content, BorderLayout.CENTER);
+        return panel;
     }
-
-    panel.add(topPanel, BorderLayout.NORTH);
-    panel.add(content, BorderLayout.CENTER);
-
-
-    return panel;
-}
-
 
     private void loadPeralatan(String keyword, String jenisFilter) {
         try {
@@ -682,8 +658,7 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
                 updatePreviewPanel();
             }
         } catch (SQLException ex) {
-            JOptionPane.showMessageDialog(this, "Gagal memuat peralatan: " + ex.getMessage(),
-                    "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
+            JOptionPane.showMessageDialog(this, "Gagal memuat peralatan: " + ex.getMessage(), "Kesalahan Database", JOptionPane.ERROR_MESSAGE);
         }
     }
 
@@ -707,12 +682,10 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
 
     private void loadPengembalian() {
         pengembalianModel.setRowCount(0);
-
         try {
             List<Pengembalian> list = (currentUser instanceof Admin)
                     ? pengembalianDAO.findAll()
                     : pengembalianDAO.findByUser(currentUser.getIdPengguna());
-
             for (Pengembalian pg : list) {
                 pengembalianModel.addRow(new Object[]{
                     pg.getIdPengembalian(),
@@ -722,7 +695,6 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
                     pg.getStatusPengembalian()
                 });
             }
-
         } catch (SQLException ex) {
             JOptionPane.showMessageDialog(
                     this,
@@ -732,7 +704,6 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
             );
         }
     }
-
 
     private void prosesUpdateStok() {
         int row = peralatanTable.getSelectedRow();
@@ -773,8 +744,7 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
             }
         }
     }
-
-        
+       
     private void tambahKeKeranjang() {
         int[] rows = peralatanTable.getSelectedRows();
 
@@ -839,11 +809,7 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
             YearMonth.from(tanggalAwal)
         };
 
-        JDialog kalender = new JDialog(
-                this,
-                "Pilih Tanggal",
-                true
-        );
+        JDialog kalender = new JDialog(this,"Pilih Tanggal", true);
 
         kalender.setSize(340, 340);
         kalender.setLocationRelativeTo(this);
@@ -874,9 +840,7 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
         JPanel panelBawah = new JPanel(new FlowLayout(FlowLayout.RIGHT));
         panelBawah.setOpaque(false);
 
-        JButton btnBatal = Theme.createButton(
-                "Batal", new Color(226, 232, 240), Theme.TEXT
-        );
+        JButton btnBatal = Theme.createButton("Batal", new Color(226, 232, 240), Theme.TEXT);
 
         btnBatal.addActionListener(e -> kalender.dispose());
         panelBawah.add(btnBatal);
@@ -891,9 +855,7 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
                     ) + " " + bulanAktif[0].getYear()
             );
 
-            String[] namaHari = {
-                "Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"
-            };
+            String[] namaHari = {"Min", "Sen", "Sel", "Rab", "Kam", "Jum", "Sab"};
 
             for (String hari : namaHari) {
                 JLabel lblHari = new JLabel(hari, SwingConstants.CENTER);
@@ -903,13 +865,10 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
             }
 
             LocalDate tanggalPertama = bulanAktif[0].atDay(1);
-
             int hariPertama = tanggalPertama.getDayOfWeek().getValue() % 7;
-
             for (int i = 0; i < hariPertama; i++) {
                 panelKalender.add(new JLabel(""));
             }
-
             for (int hari = 1; hari <= bulanAktif[0].lengthOfMonth(); hari++) {
                 LocalDate tanggal = bulanAktif[0].atDay(hari);
 
@@ -939,24 +898,19 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
                     tanggalTerpilih[0] = tanggal;
                     kalender.dispose();
                 });
-
                 panelKalender.add(btnTanggal);
             }
-
             panelKalender.revalidate();
             panelKalender.repaint();
         };
-
         btnSebelumnya.addActionListener(e -> {
             bulanAktif[0] = bulanAktif[0].minusMonths(1);
             tampilkanBulan.run();
         });
-
         btnBerikutnya.addActionListener(e -> {
             bulanAktif[0] = bulanAktif[0].plusMonths(1);
             tampilkanBulan.run();
         });
-
         utama.add(header, BorderLayout.NORTH);
         utama.add(panelKalender, BorderLayout.CENTER);
         utama.add(panelBawah, BorderLayout.SOUTH);
@@ -973,175 +927,161 @@ private JPanel buatPanelPengembalian(boolean isAdmin) {
         String label,
         boolean tanggalPinjam) {
 
-    JPanel panel = new JPanel(new BorderLayout(5, 5));
-    panel.setOpaque(false);
-    panel.setAlignmentX(Component.LEFT_ALIGNMENT);
-    panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 65));
+        JPanel panel = new JPanel(new BorderLayout(5, 5));
+        panel.setOpaque(false);
+        panel.setAlignmentX(Component.LEFT_ALIGNMENT);
+        panel.setMaximumSize(new Dimension(Integer.MAX_VALUE, 65));
 
-    JLabel lbl = buatDialogLabel(label);
+        JLabel lbl = buatDialogLabel(label);
 
-    JTextField field = buatDialogField(
-            tanggalPinjam
-                    ? tanggalPinjamTerpilih.toString()
-                    : tanggalKembaliTerpilih.toString()
-    );
-
-    field.setEditable(false);
-    field.setCursor(new java.awt.Cursor(
-            java.awt.Cursor.HAND_CURSOR
-    ));
-
-    JButton btnKalender = new JButton("📅");
-    btnKalender.setPreferredSize(new Dimension(48, 34));
-    btnKalender.setFocusPainted(false);
-
-    Runnable bukaKalender = () -> {
-        LocalDate tanggalAwal = tanggalPinjam
-                ? tanggalPinjamTerpilih
-                : tanggalKembaliTerpilih;
-
-        LocalDate tanggalMinimum = tanggalPinjam
-                ? LocalDate.now()
-                : tanggalPinjamTerpilih;
-
-        LocalDate hasil = tampilkanKalender(
-                tanggalAwal,
-                tanggalMinimum
-        );
-
-        if (tanggalPinjam) {
-            tanggalPinjamTerpilih = hasil;
-
-            // Jika tanggal kembali lebih awal, sesuaikan otomatis
-            if (tanggalKembaliTerpilih.isBefore(hasil)) {
-                tanggalKembaliTerpilih = hasil;
-            }
-        } else {
-            tanggalKembaliTerpilih = hasil;
-        }
-        field.setText (tanggalPinjam
+        JTextField field = buatDialogField(tanggalPinjam
                         ? tanggalPinjamTerpilih.toString()
                         : tanggalKembaliTerpilih.toString()
         );
-    };
 
-    btnKalender.addActionListener(e -> bukaKalender.run());
-    field.addMouseListener(new java.awt.event.MouseAdapter() {
-        @Override
-        public void mouseClicked(java.awt.event.MouseEvent e) {
-            bukaKalender.run();
+        field.setEditable(false);
+        field.setCursor(new java.awt.Cursor(java.awt.Cursor.HAND_CURSOR));
+
+        JButton btnKalender = new JButton("📅");
+        btnKalender.setPreferredSize(new Dimension(48, 34));
+        btnKalender.setFocusPainted(false);
+
+        Runnable bukaKalender = () -> {
+            LocalDate tanggalAwal = tanggalPinjam
+                    ? tanggalPinjamTerpilih
+                    : tanggalKembaliTerpilih;
+
+            LocalDate tanggalMinimum = tanggalPinjam
+                    ? LocalDate.now()
+                    : tanggalPinjamTerpilih;
+
+            LocalDate hasil = tampilkanKalender(
+                    tanggalAwal,
+                    tanggalMinimum
+            );
+
+            if (tanggalPinjam) {
+                tanggalPinjamTerpilih = hasil;
+
+                // Jika tanggal kembali lebih awal, sesuaikan otomatis
+                if (tanggalKembaliTerpilih.isBefore(hasil)) {
+                    tanggalKembaliTerpilih = hasil;
+                }
+            } else {
+                tanggalKembaliTerpilih = hasil;
+            }
+            field.setText (tanggalPinjam
+                            ? tanggalPinjamTerpilih.toString()
+                            : tanggalKembaliTerpilih.toString()
+            );
+        };
+        btnKalender.addActionListener(e -> bukaKalender.run());
+        field.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent e) {
+                bukaKalender.run();
+            }
+        });
+            panel.add(lbl, BorderLayout.NORTH);
+            panel.add(field, BorderLayout.CENTER);
+            panel.add(btnKalender, BorderLayout.EAST);
+            return panel;
         }
-    });
-
-        panel.add(lbl, BorderLayout.NORTH);
-        panel.add(field, BorderLayout.CENTER);
-        panel.add(btnKalender, BorderLayout.EAST);
-
-        return panel;
-    }
 
     private void prosesAjukanPeminjaman() {
-    if (keranjang.isEmpty()) {
-        int[] rows = peralatanTable.getSelectedRows();
+        if (keranjang.isEmpty()) {
+            int[] rows = peralatanTable.getSelectedRows();
 
-        if (rows.length == 0) {
-            JOptionPane.showMessageDialog (this,"Pilih peralatan atau klik '+ Keranjang' terlebih dahulu.");
-            return;
-        }
-
-        for (int row : rows) {
-            int idPeralatan = (int) peralatanModel.getValueAt(row, 0);
-            String nama = String.valueOf(peralatanModel.getValueAt(row, 1));
-            int stok = (int) peralatanModel.getValueAt(row, 3);
-
-            if (stok <= 0) {
-                JOptionPane.showMessageDialog (this, "Stok " + nama + " sedang habis.");
+            if (rows.length == 0) {
+                JOptionPane.showMessageDialog (this,"Pilih peralatan atau klik '+ Keranjang' terlebih dahulu.");
                 return;
             }
-            keranjang.put(idPeralatan, 1);
-            keranjangNama.put(idPeralatan, nama);
-            keranjangStok.put(idPeralatan, stok);
+            for (int row : rows) {
+                int idPeralatan = (int) peralatanModel.getValueAt(row, 0);
+                String nama = String.valueOf(peralatanModel.getValueAt(row, 1));
+                int stok = (int) peralatanModel.getValueAt(row, 3);
+                if (stok <= 0) {
+                    JOptionPane.showMessageDialog (this, "Stok " + nama + " sedang habis.");
+                    return;
+                }
+                keranjang.put(idPeralatan, 1);
+                keranjangNama.put(idPeralatan, nama);
+                keranjangStok.put(idPeralatan, stok);
+            }
+            updateTombolKeranjang();
         }
-        updateTombolKeranjang();
+            tanggalPinjamTerpilih = LocalDate.now();
+            tanggalKembaliTerpilih = LocalDate.now().plusDays(2);
+            JDialog dialog = new JDialog (this, "Ajukan Peminjaman", true
+        );
+
+        dialog.setSize(460, 490);
+        dialog.setLocationRelativeTo(this);
+        dialog.setResizable(false);
+
+        JPanel body = new JPanel();
+        body.setBackground(Color.WHITE);
+        body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
+        body.setBorder(new EmptyBorder(22, 24, 22, 24));
+
+        JLabel header = new JLabel("Ringkasan Barang Dipinjam (" + keranjang.size() + " jenis)");
+
+        header.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 16));
+        header.setForeground(Theme.NAVY);
+        header.setAlignmentX(Component.LEFT_ALIGNMENT);
+        
+        JPanel panelDaftarBarang = new JPanel();
+        panelDaftarBarang.setLayout(new BoxLayout(panelDaftarBarang, BoxLayout.Y_AXIS));
+        panelDaftarBarang.setBackground(Color.WHITE);
+
+        Map<Integer, JSpinner> spinnerJumlahBarang = new LinkedHashMap<>();
+
+        for (Map.Entry<Integer, Integer> entry : keranjang.entrySet()) {
+
+            int id = entry.getKey();
+            String nama = keranjangNama.getOrDefault(id, "ID " + id);
+            int stok = keranjangStok.get(id);
+
+            int jumlahAwal = Math.min(entry.getValue(), stok);
+
+            JSpinner spinner = new JSpinner(new SpinnerNumberModel(jumlahAwal, 1, stok, 1));
+
+            spinner.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 13));
+            spinner.setPreferredSize(new Dimension(75, 32));
+
+            spinnerJumlahBarang.put(id, spinner);
+
+            JPanel infoBarang = new JPanel();
+            infoBarang.setOpaque(false);
+            infoBarang.setLayout(new BoxLayout(infoBarang, BoxLayout.Y_AXIS));
+
+            JLabel lblNama = new JLabel(nama);
+            lblNama.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 13));
+            lblNama.setForeground(Theme.NAVY);
+
+            JLabel lblStok = new JLabel("Stok tersedia: " + stok + " unit");
+            lblStok.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 11));
+            lblStok.setForeground(Theme.MUTED);
+
+            infoBarang.add(lblNama);
+            infoBarang.add(Box.createVerticalStrut(3));
+            infoBarang.add(lblStok);
+
+            JPanel barisBarang = new JPanel(new BorderLayout(10, 0));
+            barisBarang.setBackground(Color.WHITE);
+            barisBarang.setBorder(new EmptyBorder(8, 5, 8, 5));
+            barisBarang.setMaximumSize(new Dimension(Integer.MAX_VALUE, 55));
+
+            barisBarang.add(infoBarang, BorderLayout.CENTER);
+            barisBarang.add(spinner, BorderLayout.EAST);
+
+            panelDaftarBarang.add(barisBarang);
+            panelDaftarBarang.add(new JSeparator());
     }
-        tanggalPinjamTerpilih = LocalDate.now();
-        tanggalKembaliTerpilih = LocalDate.now().plusDays(2);
-        JDialog dialog = new JDialog (this, "Ajukan Peminjaman", true
-    );
-
-    dialog.setSize(460, 490);
-    dialog.setLocationRelativeTo(this);
-    dialog.setResizable(false);
-
-    JPanel body = new JPanel();
-    body.setBackground(Color.WHITE);
-    body.setLayout(new BoxLayout(body, BoxLayout.Y_AXIS));
-    body.setBorder(new EmptyBorder(22, 24, 22, 24));
-
-    JLabel header = new JLabel("Ringkasan Barang Dipinjam (" + keranjang.size() + " jenis)"
-    );
-
-    header.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 16));
-    header.setForeground(Theme.NAVY);
-    header.setAlignmentX(Component.LEFT_ALIGNMENT);
-
-    
-    JPanel panelDaftarBarang = new JPanel();
-    panelDaftarBarang.setLayout(new BoxLayout(panelDaftarBarang, BoxLayout.Y_AXIS));
-    panelDaftarBarang.setBackground(Color.WHITE);
-
-    Map<Integer, JSpinner> spinnerJumlahBarang = new LinkedHashMap<>();
-
-    for (Map.Entry<Integer, Integer> entry : keranjang.entrySet()) {
-
-    int id = entry.getKey();
-    String nama = keranjangNama.getOrDefault(id, "ID " + id);
-    int stok = keranjangStok.get(id);
-
-    int jumlahAwal = Math.min(entry.getValue(), stok);
-
-    JSpinner spinner = new JSpinner(
-        new SpinnerNumberModel(jumlahAwal, 1, stok, 1)
-    );
-
-    spinner.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 13));
-    spinner.setPreferredSize(new Dimension(75, 32));
-
-    spinnerJumlahBarang.put(id, spinner);
-
-    JPanel infoBarang = new JPanel();
-    infoBarang.setOpaque(false);
-    infoBarang.setLayout(new BoxLayout(infoBarang, BoxLayout.Y_AXIS));
-
-    JLabel lblNama = new JLabel(nama);
-    lblNama.setFont(new Font(Theme.FONT_FAMILY, Font.BOLD, 13));
-    lblNama.setForeground(Theme.NAVY);
-
-    JLabel lblStok = new JLabel("Stok tersedia: " + stok + " unit");
-    lblStok.setFont(new Font(Theme.FONT_FAMILY, Font.PLAIN, 11));
-    lblStok.setForeground(Theme.MUTED);
-
-    infoBarang.add(lblNama);
-    infoBarang.add(Box.createVerticalStrut(3));
-    infoBarang.add(lblStok);
-
-    JPanel barisBarang = new JPanel(new BorderLayout(10, 0));
-    barisBarang.setBackground(Color.WHITE);
-    barisBarang.setBorder(new EmptyBorder(8, 5, 8, 5));
-    barisBarang.setMaximumSize(new Dimension(Integer.MAX_VALUE, 55));
-
-    barisBarang.add(infoBarang, BorderLayout.CENTER);
-    barisBarang.add(spinner, BorderLayout.EAST);
-
-    panelDaftarBarang.add(barisBarang);
-    panelDaftarBarang.add(new JSeparator());
-}
-
-JScrollPane listScroll = new JScrollPane(panelDaftarBarang);
-listScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
-listScroll.setPreferredSize(new Dimension(400, 150));
-listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
-
+    JScrollPane listScroll = new JScrollPane(panelDaftarBarang);
+    listScroll.setMaximumSize(new Dimension(Integer.MAX_VALUE, 150));
+    listScroll.setPreferredSize(new Dimension(400, 150));
+    listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
 
     JPanel fieldPinjam = buatFieldTanggal ("Tanggal Pinjam", true);
     JPanel fieldKembali = buatFieldTanggal ("Tanggal Rencana Kembali", false);
@@ -1176,356 +1116,256 @@ listScroll.setAlignmentX(Component.LEFT_ALIGNMENT);
                 return;
             }
             peminjamanDAO.ajukanPeminjaman(
-                    currentUser.getIdPengguna(),
-                    pinjam.toString(),
-                    kembali.toString(),
-                    new LinkedHashMap<>(keranjang)
+                currentUser.getIdPengguna(),
+                pinjam.toString(),
+                kembali.toString(),
+                new LinkedHashMap<>(keranjang)
             );
-
             keranjang.clear();
             keranjangNama.clear();
-
             updateTombolKeranjang();
             loadPeminjaman();
-
             dialog.dispose();
-
             JOptionPane.showMessageDialog (this,"Pengajuan peminjaman berhasil dikirim (Status: MENUNGGU).");
-
         } catch (Exception ex) {
             JOptionPane.showMessageDialog(
-                    dialog,
-                    "Gagal mengajukan peminjaman: " + ex.getMessage(),
-                    "Kesalahan Database",
-                    JOptionPane.ERROR_MESSAGE
+                dialog,
+                "Gagal mengajukan peminjaman: " + ex.getMessage(),
+                "Kesalahan Database",
+                JOptionPane.ERROR_MESSAGE
             );
         }
     });
+        btnRow.add(btnKosongkan);
+        btnRow.add(btnBatal);
+        btnRow.add(btnKirim);
 
-    btnRow.add(btnKosongkan);
-    btnRow.add(btnBatal);
-    btnRow.add(btnKirim);
+        body.add(header);
+        body.add(Box.createVerticalStrut(10));
+        body.add(listScroll);
+        body.add(Box.createVerticalStrut(14));
+        body.add(fieldPinjam);
+        body.add(Box.createVerticalStrut(12));
+        body.add(fieldKembali);
+        body.add(Box.createVerticalStrut(20));
+        body.add(btnRow);
 
-    body.add(header);
-    body.add(Box.createVerticalStrut(10));
-    body.add(listScroll);
-    body.add(Box.createVerticalStrut(14));
-    body.add(fieldPinjam);
-    body.add(Box.createVerticalStrut(12));
-    body.add(fieldKembali);
-    body.add(Box.createVerticalStrut(20));
-    body.add(btnRow);
+        dialog.add(body);
+        dialog.getRootPane().setDefaultButton(btnKirim);
+        dialog.setVisible(true);
+    }
 
-    dialog.add(body);
-    dialog.getRootPane().setDefaultButton(btnKirim);
-    dialog.setVisible(true);
-}
+    private void prosesAjukanPengembalian() {
+        try {
+            // Ambil peminjaman milik pengguna yang sudah disetujui
+            List<Peminjaman> daftarPeminjaman = peminjamanDAO.findByUser(currentUser.getIdPengguna());
+            JComboBox<Peminjaman> cmbPeminjaman = new JComboBox<>();
 
-
-private void prosesAjukanPengembalian() {
-
-    try {
-        // Ambil peminjaman milik pengguna yang sudah disetujui
-        List<Peminjaman> daftarPeminjaman =
-                peminjamanDAO.findByUser(currentUser.getIdPengguna());
-
-        JComboBox<Peminjaman> cmbPeminjaman = new JComboBox<>();
-
-        for (Peminjaman pm : daftarPeminjaman) {
-            if ("DISETUJUI".equalsIgnoreCase(pm.getStatus())) {
-                cmbPeminjaman.addItem(pm);
-            }
-        }
-
-        // Tampilkan ID peminjaman pada pilihan
-        cmbPeminjaman.setRenderer(new DefaultListCellRenderer() {
-            @Override
-            public Component getListCellRendererComponent(
-                    JList<?> list, Object value, int index,
-                    boolean isSelected, boolean cellHasFocus) {
-
-                super.getListCellRendererComponent(
-                        list, value, index, isSelected, cellHasFocus
-                );
-
-                if (value instanceof Peminjaman) {
-                    Peminjaman pm = (Peminjaman) value;
-                    setText("Peminjaman #" + pm.getIdPeminjaman());
+            for (Peminjaman pm : daftarPeminjaman) {
+                if ("DISETUJUI".equalsIgnoreCase(pm.getStatus())) {
+                    cmbPeminjaman.addItem(pm);
                 }
-
-                return this;
             }
-        });
+            // Tampilkan ID peminjaman pada pilihan
+            cmbPeminjaman.setRenderer(new DefaultListCellRenderer() {
+                @Override
+                public Component getListCellRendererComponent(
+                        JList<?> list, Object value, int index,
+                        boolean isSelected, boolean cellHasFocus) {
+                    super.getListCellRendererComponent (list, value, index, isSelected, cellHasFocus);
+                    if (value instanceof Peminjaman) {
+                        Peminjaman pm = (Peminjaman) value;
+                        setText("Peminjaman #" + pm.getIdPeminjaman());
+                    }
+                    return this;
+                }
+            });
+            if (cmbPeminjaman.getItemCount() == 0) {
+                JOptionPane.showMessageDialog (this, "Tidak ada peminjaman yang bisa dikembalikan.", "Informasi", JOptionPane.INFORMATION_MESSAGE);
+                return;
+            }
+            // Field tanggal dan catatan
+            JTextField txtTanggal = new JTextField(java.time.LocalDate.now().toString());
 
-        if (cmbPeminjaman.getItemCount() == 0) {
-            JOptionPane.showMessageDialog(
-                    this,
-                    "Tidak ada peminjaman yang bisa dikembalikan.",
-                    "Informasi",
-                    JOptionPane.INFORMATION_MESSAGE
-            );
-            return;
-        }
+            JTextArea txtCatatan = new JTextArea(4, 20);
+            txtCatatan.setLineWrap(true);
+            txtCatatan.setWrapStyleWord(true);
 
-        // Field tanggal dan catatan
-        JTextField txtTanggal = new JTextField(
-                java.time.LocalDate.now().toString()
-        );
+            // Panel daftar barang
+            JPanel panelDetail = new JPanel();
+            panelDetail.setLayout(new BoxLayout(panelDetail, BoxLayout.Y_AXIS));
+            panelDetail.setBackground(Color.WHITE);
 
-        JTextArea txtCatatan = new JTextArea(4, 20);
-        txtCatatan.setLineWrap(true);
-        txtCatatan.setWrapStyleWord(true);
+            Map<Integer, JComboBox<String>> pilihanKondisi = new LinkedHashMap<>();
+            // Mengisi daftar barang sesuai peminjaman terpilih
+            Runnable muatDetail = () -> {
+                panelDetail.removeAll();
+                pilihanKondisi.clear();
+                Peminjaman pm = (Peminjaman) cmbPeminjaman.getSelectedItem();
+                if (pm != null) {
+                    try {
+                        Map<Integer, Integer> detail = pengembalianDAO.ambilDetailPeminjaman (pm.getIdPeminjaman());
 
-        // Panel daftar barang
-        JPanel panelDetail = new JPanel();
-        panelDetail.setLayout(
-                new BoxLayout(panelDetail, BoxLayout.Y_AXIS)
-        );
-        panelDetail.setBackground(Color.WHITE);
+                        for (Map.Entry<Integer, Integer> entry
+                                : detail.entrySet()) {
 
-        Map<Integer, JComboBox<String>> pilihanKondisi =
-                new LinkedHashMap<>();
+                            int idPeralatan = entry.getKey();
+                            int jumlah = entry.getValue();
+                            Peralatan barang = peralatanDAO.findById(idPeralatan);
+                            String namaBarang = barang != null
+                                    ? barang.getNama()
+                                    : "Barang #" + idPeralatan;
+                            JPanel baris = new JPanel(new BorderLayout(10, 5));
+                            baris.setBackground(Color.WHITE);
+                            JLabel label = new JLabel (namaBarang + " (Jumlah: " + jumlah + ")");
+                            JComboBox<String> cmbKondisi =
+                                    new JComboBox<>(new String[]{"BAIK", "RUSAK"}
+                            );
+                            pilihanKondisi.put (idPeralatan, cmbKondisi);
+                            baris.add(label, BorderLayout.CENTER);
+                            baris.add(cmbKondisi, BorderLayout.EAST);
+                            baris.setBorder(new EmptyBorder(8, 5, 8, 5));
+                            panelDetail.add(baris);
+                        }
+                    } catch (SQLException ex) {
+                        JOptionPane.showMessageDialog(
+                                this,
+                                "Gagal mengambil detail barang: "
+                                        + ex.getMessage()
+                        );
+                    }
+                }
+                panelDetail.revalidate();
+                panelDetail.repaint();
+            };
+            cmbPeminjaman.addActionListener(e -> muatDetail.run());
+            muatDetail.run();
 
-        // Mengisi daftar barang sesuai peminjaman terpilih
-        Runnable muatDetail = () -> {
-            panelDetail.removeAll();
-            pilihanKondisi.clear();
+            // Panel form
+            JPanel form = new JPanel(new BorderLayout(10, 10));
+            form.setBackground(Color.WHITE);
+            form.setBorder(new EmptyBorder(15, 15, 15, 15));
 
-            Peminjaman pm =
-                    (Peminjaman) cmbPeminjaman.getSelectedItem();
+            JPanel bagianAtas = new JPanel(new GridLayout(2, 2, 10, 10));
+            bagianAtas.setBackground(Color.WHITE);
+            bagianAtas.add(new JLabel("Pilih Peminjaman"));
+            bagianAtas.add(cmbPeminjaman);
+            bagianAtas.add(new JLabel("Tanggal Kembali (yyyy-mm-dd)"));
+            bagianAtas.add(txtTanggal);
 
-            if (pm != null) {
+            JPanel bagianTengah = new JPanel(new BorderLayout(5, 5));
+            bagianTengah.setBackground(Color.WHITE);
+            bagianTengah.add (new JLabel("Daftar Barang dan Kondisi"), BorderLayout.NORTH);
+            bagianTengah.add(new JScrollPane(panelDetail), BorderLayout.CENTER);
+
+            JPanel bagianBawah = new JPanel(new BorderLayout(5, 5));
+            bagianBawah.setBackground(Color.WHITE);
+            bagianBawah.add(new JLabel("Catatan Pengembalian"), BorderLayout.NORTH);
+            bagianBawah.add(new JScrollPane(txtCatatan), BorderLayout.CENTER);
+
+            JPanel isi = new JPanel(new BorderLayout(10, 10));
+            isi.setBackground(Color.WHITE);
+            isi.add(bagianAtas, BorderLayout.NORTH);
+            isi.add(bagianTengah, BorderLayout.CENTER);
+            isi.add(bagianBawah, BorderLayout.SOUTH);
+
+            form.add(isi, BorderLayout.CENTER);
+
+            JButton btnKirim = Theme.createButton("Kirim Pengajuan", Theme.BLUE, Color.WHITE);
+            JButton btnBatal = Theme.createButton("Batal", Theme.MUTED, Color.WHITE);
+
+            JPanel tombol = new JPanel(new FlowLayout(FlowLayout.RIGHT));
+            tombol.setBackground(Color.WHITE);
+            tombol.add(btnBatal);
+            tombol.add(btnKirim);
+            form.add(tombol, BorderLayout.SOUTH);
+
+            JDialog dialog = new JDialog(this, "Form Pengembalian", true);
+            dialog.setContentPane(form);
+            dialog.setSize(550, 550);
+            dialog.setLocationRelativeTo(this);
+
+            btnBatal.addActionListener(e -> dialog.dispose());
+            btnKirim.addActionListener(e -> {
                 try {
+                    Peminjaman pm = (Peminjaman) cmbPeminjaman.getSelectedItem();
+                    if (pm == null) {
+                        return;
+                    }
+                    String tanggal = txtTanggal.getText().trim();
+
+                    // Validasi format tanggal
+                    java.sql.Date.valueOf(tanggal);
+
                     Map<Integer, Integer> detail =
                             pengembalianDAO.ambilDetailPeminjaman(
                                     pm.getIdPeminjaman()
                             );
-
-                    for (Map.Entry<Integer, Integer> entry
-                            : detail.entrySet()) {
-
-                        int idPeralatan = entry.getKey();
-                        int jumlah = entry.getValue();
-
-                        Peralatan barang =
-                                peralatanDAO.findById(idPeralatan);
-
-                        String namaBarang = barang != null
-                                ? barang.getNama()
-                                : "Barang #" + idPeralatan;
-
-                        JPanel baris = new JPanel(
-                                new BorderLayout(10, 5)
+                    Map<Integer, String> kondisi =
+                            new LinkedHashMap<>();
+                    for (Map.Entry<Integer, JComboBox<String>> entry
+                            : pilihanKondisi.entrySet()) {
+                        kondisi.put(
+                                entry.getKey(),
+                                (String) entry.getValue().getSelectedItem()
                         );
-                        baris.setBackground(Color.WHITE);
-
-                        JLabel label = new JLabel(
-                                namaBarang + " (Jumlah: " + jumlah + ")"
-                        );
-
-                        JComboBox<String> cmbKondisi =
-                                new JComboBox<>(
-                                        new String[]{"BAIK", "RUSAK"}
-                                );
-
-                        pilihanKondisi.put(
-                                idPeralatan, cmbKondisi
-                        );
-
-                        baris.add(label, BorderLayout.CENTER);
-                        baris.add(cmbKondisi, BorderLayout.EAST);
-
-                        baris.setBorder(
-                                new EmptyBorder(8, 5, 8, 5)
-                        );
-
-                        panelDetail.add(baris);
                     }
+                    if (detail.isEmpty()) {
+                        JOptionPane.showMessageDialog(
+                                dialog,
+                                "Detail barang peminjaman tidak ditemukan."
+                        );
+                        return;
+                    }
+
+                    int idPengembalian =
+                        pengembalianDAO.ajukanPengembalian(
+                                pm.getIdPeminjaman(),
+                                tanggal,
+                                txtCatatan.getText().trim(),
+                                detail,
+                                kondisi
+                        );
+
+                if (idPengembalian > 0) {
+                        JOptionPane.showMessageDialog(
+                                dialog,
+                                "Pengajuan pengembalian berhasil dikirim."
+                        );
+
+                        dialog.dispose();
+                        loadPengembalian();
+
+                    } else {
+                        JOptionPane.showMessageDialog(
+                                dialog,
+                                "Pengajuan pengembalian gagal."
+                        );
+                    }
+
+                } catch (IllegalArgumentException ex) {
+                    JOptionPane.showMessageDialog(
+                            dialog,
+                            "Format tanggal tidak valid. Gunakan yyyy-mm-dd."
+                    );
 
                 } catch (SQLException ex) {
                     JOptionPane.showMessageDialog(
-                            this,
-                            "Gagal mengambil detail barang: "
+                            dialog,
+                            "Gagal mengajukan pengembalian: "
                                     + ex.getMessage()
                     );
                 }
-            }
+            });
 
-            panelDetail.revalidate();
-            panelDetail.repaint();
-        };
+            dialog.setVisible(true);
 
-        cmbPeminjaman.addActionListener(e -> muatDetail.run());
-
-        muatDetail.run();
-
-        // Panel form
-        JPanel form = new JPanel(new BorderLayout(10, 10));
-        form.setBackground(Color.WHITE);
-        form.setBorder(new EmptyBorder(15, 15, 15, 15));
-
-        JPanel bagianAtas = new JPanel(
-                new GridLayout(2, 2, 10, 10)
-        );
-        bagianAtas.setBackground(Color.WHITE);
-
-        bagianAtas.add(new JLabel("Pilih Peminjaman"));
-        bagianAtas.add(cmbPeminjaman);
-        bagianAtas.add(new JLabel("Tanggal Kembali (yyyy-mm-dd)"));
-        bagianAtas.add(txtTanggal);
-
-        JPanel bagianTengah = new JPanel(
-                new BorderLayout(5, 5)
-        );
-        bagianTengah.setBackground(Color.WHITE);
-
-        bagianTengah.add(
-                new JLabel("Daftar Barang dan Kondisi"),
-                BorderLayout.NORTH
-        );
-
-        bagianTengah.add(
-                new JScrollPane(panelDetail),
-                BorderLayout.CENTER
-        );
-
-        JPanel bagianBawah = new JPanel(
-                new BorderLayout(5, 5)
-        );
-        bagianBawah.setBackground(Color.WHITE);
-
-        bagianBawah.add(
-                new JLabel("Catatan Pengembalian"),
-                BorderLayout.NORTH
-        );
-
-        bagianBawah.add(
-                new JScrollPane(txtCatatan),
-                BorderLayout.CENTER
-        );
-
-        JPanel isi = new JPanel(new BorderLayout(10, 10));
-        isi.setBackground(Color.WHITE);
-        isi.add(bagianAtas, BorderLayout.NORTH);
-        isi.add(bagianTengah, BorderLayout.CENTER);
-        isi.add(bagianBawah, BorderLayout.SOUTH);
-
-        form.add(isi, BorderLayout.CENTER);
-
-        JButton btnKirim = Theme.createButton(
-                "Kirim Pengajuan", Theme.BLUE, Color.WHITE
-        );
-
-        JButton btnBatal = Theme.createButton(
-                "Batal", Theme.MUTED, Color.WHITE
-        );
-
-        JPanel tombol = new JPanel(
-                new FlowLayout(FlowLayout.RIGHT)
-        );
-        tombol.setBackground(Color.WHITE);
-        tombol.add(btnBatal);
-        tombol.add(btnKirim);
-
-        form.add(tombol, BorderLayout.SOUTH);
-
-        JDialog dialog = new JDialog(
-                this, "Form Pengembalian", true
-        );
-
-        dialog.setContentPane(form);
-        dialog.setSize(550, 550);
-        dialog.setLocationRelativeTo(this);
-
-        btnBatal.addActionListener(e -> dialog.dispose());
-
-        btnKirim.addActionListener(e -> {
-            try {
-                Peminjaman pm =
-                        (Peminjaman) cmbPeminjaman.getSelectedItem();
-
-                if (pm == null) {
-                    return;
-                }
-
-                String tanggal = txtTanggal.getText().trim();
-
-                // Validasi format tanggal
-                java.sql.Date.valueOf(tanggal);
-
-                Map<Integer, Integer> detail =
-                        pengembalianDAO.ambilDetailPeminjaman(
-                                pm.getIdPeminjaman()
-                        );
-
-                Map<Integer, String> kondisi =
-                        new LinkedHashMap<>();
-
-                for (Map.Entry<Integer, JComboBox<String>> entry
-                        : pilihanKondisi.entrySet()) {
-
-                    kondisi.put(
-                            entry.getKey(),
-                            (String) entry.getValue().getSelectedItem()
-                    );
-                }
-
-                if (detail.isEmpty()) {
-                    JOptionPane.showMessageDialog(
-                            dialog,
-                            "Detail barang peminjaman tidak ditemukan."
-                    );
-                    return;
-                }
-
-                int idPengembalian =
-                    pengembalianDAO.ajukanPengembalian(
-                            pm.getIdPeminjaman(),
-                            tanggal,
-                            txtCatatan.getText().trim(),
-                            detail,
-                            kondisi
-                    );
-
-            if (idPengembalian > 0) {
-                    JOptionPane.showMessageDialog(
-                            dialog,
-                            "Pengajuan pengembalian berhasil dikirim."
-                    );
-
-                    dialog.dispose();
-                    loadPengembalian();
-
-                } else {
-                    JOptionPane.showMessageDialog(
-                            dialog,
-                            "Pengajuan pengembalian gagal."
-                    );
-                }
-
-            } catch (IllegalArgumentException ex) {
-                JOptionPane.showMessageDialog(
-                        dialog,
-                        "Format tanggal tidak valid. Gunakan yyyy-mm-dd."
-                );
-
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(
-                        dialog,
-                        "Gagal mengajukan pengembalian: "
-                                + ex.getMessage()
-                );
-            }
-        });
-
-        dialog.setVisible(true);
-
-    } catch (SQLException ex) {
-        JOptionPane.showMessageDialog(
-                this,
-                "Gagal memuat peminjaman: " + ex.getMessage()
-        );
-    }
+        } catch (SQLException ex) {
+            JOptionPane.showMessageDialog(
+                    this,
+                    "Gagal memuat peminjaman: " + ex.getMessage()
+            );
+        }
 }
 
 
