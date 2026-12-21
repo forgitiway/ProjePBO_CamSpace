@@ -127,8 +127,18 @@ public class Dashboard extends JFrame {
             cardLayout.show(contentPanel, "PEMINJAMAN");
         });
         btnLogout.addActionListener(e -> {
-            new Login().setVisible(true);
-            dispose();
+            int pilihan = JOptionPane.showConfirmDialog(
+                this,
+                "Apakah Anda yakin ingin logout?",
+                "Konfirmasi Logout",
+                JOptionPane.YES_NO_OPTION,
+                JOptionPane.QUESTION_MESSAGE
+            );
+
+            if (pilihan == JOptionPane.YES_OPTION) {
+                new Login().setVisible(true);
+                dispose();
+            }
         });
 
         sidebar.add(logoBox);
