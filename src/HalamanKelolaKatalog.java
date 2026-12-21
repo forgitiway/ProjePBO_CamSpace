@@ -157,30 +157,46 @@ public class HalamanKelolaKatalog extends JPanel {
     }
 
     public void loadAlat() {
-        try {
-            alatModel.setRowCount(0);
-            java.util.Map<Integer, String> kategoriMap = new java.util.HashMap<>();
-            for (KategoriDAO.Kategori k : kategoriDAO.findAll()) {
-                kategoriMap.put(k.getId(), k.getNama());
+        new Thread(() -> {
+            try {
+                java.util.Map<Integer, String> kategoriMap = new java.util.HashMap<>();
+                for (KategoriDAO.Kategori k : kategoriDAO.findAll()) {
+                    kategoriMap.put(k.getId(), k.getNama());
+                }
+                java.util.List<Object[]> rows = new java.util.ArrayList<>();
+                for (Peralatan a : peralatanDAO.findAll()) {
+                    String kategori = kategoriMap.getOrDefault(a.getIdKategori(), "-");
+                    rows.add(new Object[]{a.getId(), kategori, a.getNama(), a.getJenis(), a.getStok(), a.getKondisi(), a.getDeskripsi()});
+                }
+                SwingUtilities.invokeLater(() -> {
+                    alatModel.setRowCount(0);
+                    for (Object[] row : rows) {
+                        alatModel.addRow(row);
+                    }
+                });
+            } catch (Exception ex) {
+                SwingUtilities.invokeLater(() -> error("Gagal memuat peralatan", ex));
             }
-            for (Peralatan a : peralatanDAO.findAll()) {
-                String kategori = kategoriMap.getOrDefault(a.getIdKategori(), "-");
-                alatModel.addRow(new Object[]{a.getId(), kategori, a.getNama(), a.getJenis(), a.getStok(), a.getKondisi(), a.getDeskripsi()});
-            }
-        } catch (Exception ex) {
-            error("Gagal memuat peralatan", ex);
-        }
+        }, "Thread-MuatAlat").start();
     }
 
     public void loadKategori() {
-        try {
-            kategoriModel.setRowCount(0);
-            for (KategoriDAO.Kategori k : kategoriDAO.findAll()) {
-                kategoriModel.addRow(new Object[]{k.getId(), k.getNama(), k.getDeskripsi()});
+        new Thread(() -> {
+            try {
+                java.util.List<Object[]> rows = new java.util.ArrayList<>();
+                for (KategoriDAO.Kategori k : kategoriDAO.findAll()) {
+                    rows.add(new Object[]{k.getId(), k.getNama(), k.getDeskripsi()});
+                }
+                SwingUtilities.invokeLater(() -> {
+                    kategoriModel.setRowCount(0);
+                    for (Object[] row : rows) {
+                        kategoriModel.addRow(row);
+                    }
+                });
+            } catch (Exception ex) {
+                SwingUtilities.invokeLater(() -> error("Gagal memuat kategori", ex));
             }
-        } catch (Exception ex) {
-            error("Gagal memuat kategori", ex);
-        }
+        }, "Thread-MuatKategori").start();
     }
 
     private void formAlat(Integer id) {

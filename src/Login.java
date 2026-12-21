@@ -156,29 +156,41 @@ public class Login extends JFrame {
                 return;
             }
 
-            try {
-                Pengguna user = penggunaDAO.login(username, password);
-                if (user != null) {
-                    user.tampilkanInformasi();
-                    new Dashboard(user).setVisible(true);
-                    dispose();
-                } else {
-                    JOptionPane.showMessageDialog(
-                        this,
-                        "Username atau password salah.",
-                        "Login Gagal",
-                        JOptionPane.WARNING_MESSAGE
-                    );
+            loginButton.setEnabled(false);
+            loginButton.setText("MEMPROSES...");
+            new Thread(() -> {
+                try {
+                    Pengguna user = penggunaDAO.login(username, password);
+                    SwingUtilities.invokeLater(() -> {
+                        if (user != null) {
+                            user.tampilkanInformasi();
+                            new Dashboard(user).setVisible(true);
+                            dispose();
+                        } else {
+                            loginButton.setEnabled(true);
+                            loginButton.setText("LOGIN");
+                            JOptionPane.showMessageDialog(
+                                this,
+                                "Username atau password salah.",
+                                "Login Gagal",
+                                JOptionPane.WARNING_MESSAGE
+                            );
+                        }
+                    });
+                } catch (SQLException ex) {
+                    SwingUtilities.invokeLater(() -> {
+                        loginButton.setEnabled(true);
+                        loginButton.setText("LOGIN");
+                        JOptionPane.showMessageDialog(
+                            this,
+                            "Login gagal. Pastikan database CamSpace sudah aktif.\n"
+                            + ex.getMessage(),
+                            "Kesalahan Database",
+                            JOptionPane.ERROR_MESSAGE
+                        );
+                    });
                 }
-            } catch (SQLException ex) {
-                JOptionPane.showMessageDialog(
-                    this,
-                    "Login gagal. Pastikan database CamSpace sudah aktif.\n"
-                    + ex.getMessage(),
-                    "Kesalahan Database",
-                    JOptionPane.ERROR_MESSAGE
-                );
-            }
+            }, "Thread-Login").start();
         });
 
         registerLabel.addMouseListener(new java.awt.event.MouseAdapter() {

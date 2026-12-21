@@ -83,7 +83,6 @@ public class HalamanPengembalian extends JPanel {
     }
 
     public void load() {
-        model.setRowCount(0);
         String sql =
             "SELECT pg.id_pengembalian, pg.id_peminjaman, u.nama, " +
             "pg.tanggal_kembali, pg.status_pengembalian, pg.catatan " +
@@ -92,22 +91,31 @@ public class HalamanPengembalian extends JPanel {
             "JOIN users u ON u.id_user = pm.id_user " +
             (user instanceof Admin ? "" : "WHERE pm.id_user = ? ") +
             "ORDER BY pg.id_pengembalian DESC";
-        try (
-            Connection c = DatabaseConnection.getConnection();
-            PreparedStatement p = c.prepareStatement(sql)
-        ) {
-            if (!(user instanceof Admin)) {
-                p.setInt(1, user.getIdPengguna());
-            }
-
-            try (ResultSet r = p.executeQuery()) {
-                while (r.next()) {
-                    model.addRow(new Object[]{r.getInt(1), r.getInt(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6)});
+        new Thread(() -> {
+            java.util.List<Object[]> rows = new java.util.ArrayList<>();
+            try (
+                Connection c = DatabaseConnection.getConnection();
+                PreparedStatement p = c.prepareStatement(sql)
+            ) {
+                if (!(user instanceof Admin)) {
+                    p.setInt(1, user.getIdPengguna());
                 }
+
+                try (ResultSet r = p.executeQuery()) {
+                    while (r.next()) {
+                        rows.add(new Object[]{r.getInt(1), r.getInt(2), r.getString(3), r.getString(4), r.getString(5), r.getString(6)});
+                    }
+                }
+                SwingUtilities.invokeLater(() -> {
+                    model.setRowCount(0);
+                    for (Object[] row : rows) {
+                        model.addRow(row);
+                    }
+                });
+            } catch (SQLException ex) {
+                SwingUtilities.invokeLater(() -> error("Gagal memuat pengembalian", ex));
             }
-        } catch (SQLException ex) {
-            error("Gagal memuat pengembalian", ex);
-        }
+        }, "Thread-MuatPengembalian").start();
     }
 
     private void formPengembalian() {
